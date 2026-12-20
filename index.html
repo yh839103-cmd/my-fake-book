@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>爵士標準曲聆聽本</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 樂手的私人練習本，輕鬆、手寫、帶點夜店煙味
+   IDEA: 一本手抄的 fake book（Real Book）譜本，每首歌是一張 lead sheet
+   PICTURE: 頂部「今晚這首」大張譜紙：五線譜、手寫曲名、推薦錄音與播放鍵
+   COLOUR and TYPE: 白紙黑墨＋紅筆圈註；夜間是黑底白墨；Permanent Marker 標題＋Noto Sans TC
+   LAYOUT: 譜紙在上 → 進度 → 搜尋篩選 → 曲目清單，單欄，寬螢幕時清單兩欄 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#141414,#f1eee8);--mute:light-dark(#5f5b55,#a9a49b);--line:light-dark(#d9d5cd,#34322f);--red:light-dark(#d63b22,#ff6b4f);--paper:light-dark(#fbfaf7,#1d1c1a);--teal:light-dark(#0e6b6b,#5cc7c2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(16px,4vw,40px) max(4vw,14px) 60px}
+.hand{font-family:"Permanent Marker","Noto Sans TC",cursive;font-weight:400}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h1 small{font:500 14px "Noto Sans TC",sans-serif;color:var(--mute);display:block;margin-top:4px}
+.sheet{position:relative;background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:20px 20px 18px;box-shadow:6px 6px 0 var(--line);overflow:hidden}
+.sheet svg.staff{position:absolute;left:0;right:0;bottom:62px;width:100%;height:110px;pointer-events:none;opacity:.55}
+.tag{display:inline-block;font-size:13px;color:var(--red);border:1.5px solid var(--red);border-radius:99px;padding:1px 10px;transform:rotate(-2deg)}
+.ttl{font-size:clamp(32px,8vw,52px);line-height:1.05;margin:10px 0 4px;text-wrap:balance;position:relative}
+.meta{color:var(--mute);font-size:15px;position:relative}
+.recs{position:relative;margin:14px 0 120px;display:grid;gap:6px}
+.rec{font-size:15px}.rec b{font-weight:700}
+.acts{position:relative;display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:500 15px "Noto Sans TC",sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.on{background:var(--red);border-color:var(--red);color:#fff}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.prog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 8px}
+.stat{border-top:2px solid var(--ink);padding-top:6px}
+.stat .n{font-size:28px;font-weight:700;line-height:1.1}.stat .l{font-size:13px;color:var(--mute)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 20px;display:flex}
+.bar i{display:block;height:100%}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input[type=search],select{font:16px "Noto Sans TC",sans-serif;min-height:44px;padding:8px 12px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=search]{flex:1 1 220px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.chip{flex:none;font:500 14px "Noto Sans TC",sans-serif;min-height:38px;padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.count{font-size:13px;color:var(--mute);margin:10px 0 4px}
+.list{display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px}
+@media(min-width:820px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.song{border-bottom:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:start}
+.song h3{margin:0;font-size:17px;line-height:1.3}
+.song h3 .star{color:var(--red);font-size:13px;margin-left:4px;vertical-align:2px}
+.song .sub{font-size:14px;color:var(--mute)}
+.song .rc{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.song .ln{grid-column:1/-1;display:flex;gap:14px;font-size:14px;flex-wrap:wrap}
+.song .ln a,.song .ln button{color:var(--teal);text-decoration:none;font:500 14px "Noto Sans TC",sans-serif;background:none;border:0;padding:4px 0;cursor:pointer}
+.marks{display:flex;gap:6px}
+.mk{font:500 13px "Noto Sans TC",sans-serif;min-width:44px;min-height:36px;padding:4px 8px;border-radius:6px;border:1.5px solid var(--line);background:none;color:var(--mute);cursor:pointer;white-space:nowrap}
+.mk.l[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+.mk.g[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}
+.empty{padding:30px 0;color:var(--mute);text-align:center}
+details{margin:24px 0;border-top:1.5px solid var(--ink);padding-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.note{font-size:13px;color:var(--mute)}.steps{padding-left:1.3em;font-size:14px;line-height:1.6}.steps li{margin:4px 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.sheet .ttl{animation:ink .5s ease-out}
+@keyframes ink{from{opacity:0;transform:translateY(6px) rotate(-1deg)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.sheet .ttl{animation:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="hand">My Fake Book<small>爵士標準曲聆聽本 · 一天一首，慢慢聽熟</small></h1>
+
+  <section class="sheet" aria-label="今日一首">
+    <svg class="staff" viewBox="0 0 600 110" preserveAspectRatio="none" aria-hidden="true" id="staff"></svg>
+    <span class="tag" id="pickTag">今日一首</span>
+    <div class="ttl hand" id="pTitle"></div>
+    <div class="meta" id="pMeta"></div>
+    <div class="recs" id="pRecs"></div>
+    <div class="acts">
+      <a class="btn pri" id="pSp" href="#">▶ Spotify</a>
+      <a class="btn" id="pYt" href="#">YouTube</a>
+      <button class="btn" id="pL" type="button">聽過了</button>
+      <button class="btn" id="pShuffle" type="button">↻ 換一首</button>
+    </div>
+  </section>
+
+  <div class="prog">
+    <div class="stat"><div class="n" id="sListen">0</div><div class="l">聽過</div></div>
+    <div class="stat"><div class="n" id="sGot">0</div><div class="l">會哼／學會</div></div>
+    <div class="stat"><div class="n" id="sTotal">0</div><div class="l">收錄曲目</div></div>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="bGot" style="background:var(--red)"></i><i id="bL" style="background:var(--teal)"></i></div>
+
+  <details id="impBox">
+    <summary>匯入其他 iReal Pro 播放清單（選用）</summary>
+    <ol class="note steps">
+      <li>在 iReal Pro 論壇找到「Jazz 1350 Standards」的下載連結，長按 → 拷貝連結；或在 App 裡把播放清單分享／匯出成 iReal Pro 格式，複製裡面的連結。</li>
+      <li>把 <b>irealb://</b> 開頭的整段貼到下面（匯出的 HTML 原文、或「一行一首曲名」的清單也可以）。</li>
+      <li>按「匯入」。只會存曲名、作曲者、風格和調性，不存和弦；可以匯入多份，重複的曲子會自動合併。</li>
+    </ol>
+    <p><textarea id="imp" aria-label="貼上 iReal Pro 連結" placeholder="irealb://…"></textarea></p>
+    <div class="row"><button class="btn pri" id="impGo" type="button">匯入</button><button class="btn" id="impClr" type="button">移除匯入的曲目</button></div>
+    <p class="note" id="impMsg"></p>
+  </details>
+
+  <div class="tools">
+    <div class="row">
+      <input type="search" id="q" placeholder="搜尋曲名或作曲者…" aria-label="搜尋">
+      <select id="sort" aria-label="排序"><option value="core">入門優先</option><option value="az">曲名 A–Z</option><option value="year">年代</option></select>
+    </div>
+    <div class="chips" id="chips" role="toolbar" aria-label="篩選"></div>
+  </div>
+
+  <div class="count" id="count"></div>
+  <div class="list" id="list"></div>
+
+  <details>
+    <summary>備份／還原進度</summary>
+    <p class="note">進度只存在這台裝置的瀏覽器裡。要換手機或怕被清掉，先複製備份碼存起來，之後貼回來還原。</p>
+    <div class="row"><button class="btn" id="bk" type="button">複製備份碼</button><button class="btn" id="rs" type="button">從下方還原</button></div>
+    <p><textarea id="code" aria-label="備份碼" placeholder="貼上備份碼…"></textarea></p>
+  </details>
+  <p class="note">★ = 入門必聽。已內建 iReal Pro「Jazz 1460 Standards」全部曲目（曲名、作曲、風格、調性），其中 226 首精選另附年份與推薦錄音。要看和弦，在 iReal Pro 搜尋同名曲即可。</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+// 曲名|作曲|年份|風格|入門(1)|推薦錄音(;分隔)
+const RAW=`Autumn Leaves|Joseph Kosma|1945|S|1|Cannonball Adderley《Somethin' Else》;Bill Evans《Portrait in Jazz》
+All the Things You Are|Jerome Kern|1939|S|1|Charlie Parker;Keith Jarrett Trio
+Summertime|George Gershwin|1935|B|1|Ella Fitzgerald & Louis Armstrong《Porgy and Bess》;Miles Davis《Porgy and Bess》
+Take the "A" Train|Billy Strayhorn|1939|S|1|Duke Ellington Orchestra
+Blue Bossa|Kenny Dorham|1963|N|1|Joe Henderson《Page One》
+So What|Miles Davis|1959|M|1|Miles Davis《Kind of Blue》
+Satin Doll|Duke Ellington / Billy Strayhorn|1953|S|1|Duke Ellington
+Fly Me to the Moon|Bart Howard|1954|S|1|Frank Sinatra & Count Basie
+My Funny Valentine|Richard Rodgers|1937|B|1|Chet Baker《Chet Baker Sings》;Miles Davis《My Funny Valentine》
+There Will Never Be Another You|Harry Warren|1942|S|1|Chet Baker《Chet Baker Sings》
+Stella by Starlight|Victor Young|1944|S|1|Miles Davis
+Body and Soul|Johnny Green|1930|B|1|Coleman Hawkins (1939)
+'Round Midnight|Thelonious Monk|1944|B|1|Thelonious Monk;Miles Davis《'Round About Midnight》
+Misty|Erroll Garner|1954|B|1|Erroll Garner;Sarah Vaughan
+The Girl from Ipanema|Antonio Carlos Jobim|1962|N|1|Stan Getz & João Gilberto《Getz/Gilberto》
+Take Five|Paul Desmond|1959|S|1|Dave Brubeck Quartet《Time Out》
+Blue Monk|Thelonious Monk|1954|U|1|Thelonious Monk
+Billie's Bounce|Charlie Parker|1945|U|0|Charlie Parker
+Now's the Time|Charlie Parker|1945|U|1|Charlie Parker
+In a Sentimental Mood|Duke Ellington|1935|B|1|Duke Ellington & John Coltrane
+My Favorite Things|Richard Rodgers|1959|W|1|John Coltrane《My Favorite Things》
+Someday My Prince Will Come|Frank Churchill|1937|W|1|Miles Davis《Someday My Prince Will Come》;Bill Evans
+Waltz for Debby|Bill Evans|1956|W|1|Bill Evans Trio《Waltz for Debby》
+Blue in Green|Miles Davis / Bill Evans|1959|B|1|Miles Davis《Kind of Blue》
+All Blues|Miles Davis|1959|W|1|Miles Davis《Kind of Blue》
+Footprints|Wayne Shorter|1966|M|1|Miles Davis《Miles Smiles》;Wayne Shorter《Adam's Apple》
+Moanin'|Bobby Timmons|1958|S|1|Art Blakey & the Jazz Messengers《Moanin'》
+Song for My Father|Horace Silver|1964|L|1|Horace Silver《Song for My Father》
+Cantaloupe Island|Herbie Hancock|1964|M|1|Herbie Hancock《Empyrean Isles》
+Maiden Voyage|Herbie Hancock|1965|M|1|Herbie Hancock《Maiden Voyage》
+St. Thomas|Sonny Rollins|1956|L|1|Sonny Rollins《Saxophone Colossus》
+Lullaby of Birdland|George Shearing|1952|S|1|Sarah Vaughan;George Shearing
+Georgia on My Mind|Hoagy Carmichael|1930|B|1|Ray Charles
+On Green Dolphin Street|Bronisław Kaper|1947|S|1|Miles Davis;Bill Evans
+Corcovado|Antonio Carlos Jobim|1960|N|0|Stan Getz & João Gilberto《Getz/Gilberto》
+Wave|Antonio Carlos Jobim|1967|N|0|Antonio Carlos Jobim《Wave》
+Desafinado|Antonio Carlos Jobim|1959|N|0|Stan Getz & Charlie Byrd《Jazz Samba》
+How Insensitive|Antonio Carlos Jobim|1963|N|0|
+Meditation|Antonio Carlos Jobim|1962|N|0|
+One Note Samba|Antonio Carlos Jobim|1961|N|0|
+Triste|Antonio Carlos Jobim|1967|N|0|
+Dindi|Antonio Carlos Jobim|1965|N|0|
+Chega de Saudade|Antonio Carlos Jobim|1958|N|0|
+Black Orpheus (Manhã de Carnaval)|Luiz Bonfá|1959|N|0|
+Gentle Rain|Luiz Bonfá|1965|N|0|
+Estate|Bruno Martino|1960|N|0|
+Recorda Me|Joe Henderson|1963|N|0|Joe Henderson《Page One》
+Ceora|Lee Morgan|1965|N|0|Lee Morgan《Cornbread》
+Impressions|John Coltrane|1961|M|0|John Coltrane
+Giant Steps|John Coltrane|1959|P|0|John Coltrane《Giant Steps》
+Naima|John Coltrane|1959|B|0|John Coltrane《Giant Steps》
+Mr. P.C.|John Coltrane|1959|U|0|John Coltrane《Giant Steps》
+Countdown|John Coltrane|1959|P|0|John Coltrane《Giant Steps》
+Equinox|John Coltrane|1960|U|0|John Coltrane《Coltrane's Sound》
+Blue Train|John Coltrane|1957|U|0|John Coltrane《Blue Train》
+Moment's Notice|John Coltrane|1957|P|0|John Coltrane《Blue Train》
+Lazy Bird|John Coltrane|1957|P|0|John Coltrane《Blue Train》
+Straight, No Chaser|Thelonious Monk|1951|U|0|Thelonious Monk
+Well, You Needn't|Thelonious Monk|1944|S|0|Thelonious Monk
+In Walked Bud|Thelonious Monk|1947|S|0|
+Ruby, My Dear|Thelonious Monk|1945|B|0|Thelonious Monk with John Coltrane
+Ask Me Now|Thelonious Monk|1951|B|0|
+Rhythm-a-Ning|Thelonious Monk|1957|P|0|
+Epistrophy|Thelonious Monk|1941|S|0|
+Bemsha Swing|Thelonious Monk|1952|S|0|
+Evidence|Thelonious Monk|1948|S|0|
+I Mean You|Thelonious Monk|1946|S|0|
+Donna Lee|Charlie Parker|1947|P|0|Charlie Parker
+Anthropology|Charlie Parker / Dizzy Gillespie|1946|P|0|
+Ornithology|Charlie Parker / Benny Harris|1946|P|0|
+Confirmation|Charlie Parker|1946|P|0|Charlie Parker
+Yardbird Suite|Charlie Parker|1946|P|0|
+Scrapple from the Apple|Charlie Parker|1947|P|0|
+Blues for Alice|Charlie Parker|1951|U|0|
+Au Privave|Charlie Parker|1951|U|0|
+A Night in Tunisia|Dizzy Gillespie|1942|L|1|Dizzy Gillespie;Art Blakey & the Jazz Messengers
+Groovin' High|Dizzy Gillespie|1945|P|0|
+Woody'n You|Dizzy Gillespie|1942|L|0|
+Con Alma|Dizzy Gillespie|1954|L|0|
+Manteca|Dizzy Gillespie / Chano Pozo|1947|L|0|
+Oleo|Sonny Rollins|1954|P|0|Miles Davis《Relaxin'》
+Doxy|Sonny Rollins|1954|S|0|
+Airegin|Sonny Rollins|1954|P|0|
+Tenor Madness|Sonny Rollins|1956|U|0|Sonny Rollins《Tenor Madness》
+Sonnymoon for Two|Sonny Rollins|1957|U|0|
+Pent-Up House|Sonny Rollins|1956|S|0|
+Freddie Freeloader|Miles Davis|1959|U|0|Miles Davis《Kind of Blue》
+Milestones|Miles Davis|1958|M|0|Miles Davis《Milestones》
+Four|Miles Davis|1954|S|0|
+Tune Up|Miles Davis|1953|S|0|
+Solar|Miles Davis|1954|S|0|
+Nardis|Miles Davis|1958|M|0|Bill Evans
+Half Nelson|Miles Davis|1947|P|0|
+Seven Steps to Heaven|Victor Feldman / Miles Davis|1963|P|0|
+Bluesette|Toots Thielemans|1961|W|0|Toots Thielemans
+Alice in Wonderland|Sammy Fain|1951|W|0|Bill Evans《Sunday at the Village Vanguard》
+Up Jumped Spring|Freddie Hubbard|1962|W|0|
+Afro Blue|Mongo Santamaría|1959|L|0|John Coltrane
+Windows|Chick Corea|1966|W|0|
+Spain|Chick Corea|1972|L|0|Return to Forever《Light as a Feather》
+500 Miles High|Chick Corea|1972|L|0|
+Little Sunflower|Freddie Hubbard|1967|L|0|
+Red Clay|Freddie Hubbard|1970|S|0|
+Sophisticated Lady|Duke Ellington|1932|B|0|
+It Don't Mean a Thing|Duke Ellington|1931|S|0|
+Caravan|Juan Tizol / Duke Ellington|1936|L|0|Duke Ellington
+Prelude to a Kiss|Duke Ellington|1938|B|0|
+In a Mellow Tone|Duke Ellington|1939|S|0|
+Mood Indigo|Duke Ellington|1930|B|0|
+Cotton Tail|Duke Ellington|1940|S|0|
+Don't Get Around Much Anymore|Duke Ellington|1942|S|0|
+Perdido|Juan Tizol|1941|S|0|
+Lush Life|Billy Strayhorn|1949|B|0|John Coltrane & Johnny Hartman
+Chelsea Bridge|Billy Strayhorn|1941|B|0|
+Isfahan|Billy Strayhorn|1963|B|0|
+Doodlin'|Horace Silver|1954|U|0|
+Nica's Dream|Horace Silver|1956|L|0|
+Peace|Horace Silver|1959|B|0|
+Sister Sadie|Horace Silver|1959|S|0|
+Watermelon Man|Herbie Hancock|1962|S|0|Herbie Hancock《Takin' Off》
+Dolphin Dance|Herbie Hancock|1965|M|0|Herbie Hancock《Maiden Voyage》
+Speak No Evil|Wayne Shorter|1964|M|0|Wayne Shorter《Speak No Evil》
+Infant Eyes|Wayne Shorter|1964|B|0|Wayne Shorter《Speak No Evil》
+Black Narcissus|Joe Henderson|1969|W|0|
+The Sidewinder|Lee Morgan|1963|S|0|Lee Morgan《The Sidewinder》
+Stolen Moments|Oliver Nelson|1961|U|0|Oliver Nelson《The Blues and the Abstract Truth》
+Work Song|Nat Adderley|1960|S|0|
+Mercy, Mercy, Mercy|Joe Zawinul|1966|S|0|Cannonball Adderley
+Bags' Groove|Milt Jackson|1952|U|0|Miles Davis《Bags' Groove》
+Django|John Lewis|1954|B|0|Modern Jazz Quartet
+Joy Spring|Clifford Brown|1954|S|0|Clifford Brown & Max Roach
+Daahoud|Clifford Brown|1954|P|0|Clifford Brown & Max Roach
+I Remember Clifford|Benny Golson|1957|B|0|
+Along Came Betty|Benny Golson|1958|S|0|Art Blakey & the Jazz Messengers《Moanin'》
+Whisper Not|Benny Golson|1956|S|0|
+Killer Joe|Benny Golson|1960|S|0|
+Stablemates|Benny Golson|1955|S|0|
+Jordu|Duke Jordan|1953|S|0|
+Bernie's Tune|Bernie Miller|1953|S|0|
+Lady Bird|Tadd Dameron|1947|S|0|
+Hot House|Tadd Dameron|1945|P|0|
+Good Bait|Tadd Dameron|1944|S|0|
+Cherokee|Ray Noble|1938|P|0|Charlie Parker (Ko-Ko)
+Dear Old Stockholm|Traditional|1951|S|0|Miles Davis
+I Got Rhythm|George Gershwin|1930|S|0|
+But Not for Me|George Gershwin|1930|S|0|Chet Baker;Ahmad Jamal
+Embraceable You|George Gershwin|1930|B|0|
+Someone to Watch Over Me|George Gershwin|1926|B|0|Ella Fitzgerald
+'S Wonderful|George Gershwin|1927|S|0|
+Love Is Here to Stay|George Gershwin|1938|S|0|
+Night and Day|Cole Porter|1932|S|0|Frank Sinatra
+What Is This Thing Called Love|Cole Porter|1929|S|0|
+Love for Sale|Cole Porter|1930|S|0|Cannonball Adderley《Somethin' Else》
+I Love You|Cole Porter|1944|S|0|
+I've Got You Under My Skin|Cole Porter|1936|S|0|Frank Sinatra
+Easy to Love|Cole Porter|1936|S|0|
+Just One of Those Things|Cole Porter|1935|S|0|
+All of Me|Gerald Marks / Seymour Simons|1931|S|1|Billie Holiday;Ella Fitzgerald
+Have You Met Miss Jones?|Richard Rodgers|1937|S|0|
+Bewitched|Richard Rodgers|1940|B|0|
+My Romance|Richard Rodgers|1935|B|0|Bill Evans《Waltz for Debby》
+Lover|Richard Rodgers|1932|S|0|
+The Lady Is a Tramp|Richard Rodgers|1937|S|0|Frank Sinatra
+Falling in Love with Love|Richard Rodgers|1938|W|0|
+It Could Happen to You|Jimmy Van Heusen|1944|S|0|
+Like Someone in Love|Jimmy Van Heusen|1944|S|0|
+Darn That Dream|Jimmy Van Heusen|1939|B|0|
+Polka Dots and Moonbeams|Jimmy Van Heusen|1940|B|0|
+Here's That Rainy Day|Jimmy Van Heusen|1953|B|0|
+I Remember You|Victor Schertzinger|1941|S|0|
+Tangerine|Victor Schertzinger|1941|S|0|
+Days of Wine and Roses|Henry Mancini|1962|S|0|
+Moon River|Henry Mancini|1961|W|0|
+Invitation|Bronisław Kaper|1950|L|0|
+Alone Together|Arthur Schwartz|1932|S|0|
+You Don't Know What Love Is|Gene de Paul|1941|B|0|
+I'll Remember April|Gene de Paul|1941|S|0|
+Star Eyes|Gene de Paul|1943|S|0|
+Softly, as in a Morning Sunrise|Sigmund Romberg|1928|S|0|
+Beautiful Love|Victor Young|1931|S|0|
+Speak Low|Kurt Weill|1943|L|0|
+September Song|Kurt Weill|1938|B|0|
+Out of Nowhere|Johnny Green|1931|S|0|
+Bye Bye Blackbird|Ray Henderson|1926|S|0|Miles Davis《'Round About Midnight》
+It's You or No One|Jule Styne|1948|S|0|
+Just in Time|Jule Styne|1956|S|0|
+Time After Time|Jule Styne|1947|B|0|Chet Baker
+I Fall in Love Too Easily|Jule Styne|1944|B|0|Chet Baker
+The Nearness of You|Hoagy Carmichael|1938|B|0|
+Stardust|Hoagy Carmichael|1927|B|0|
+Skylark|Hoagy Carmichael|1941|B|0|
+Moonlight in Vermont|Karl Suessdorf|1944|B|0|
+Angel Eyes|Matt Dennis|1946|B|0|
+Everything Happens to Me|Matt Dennis|1940|B|0|
+Old Folks|Willard Robison|1938|B|0|
+Cry Me a River|Arthur Hamilton|1953|B|0|Julie London
+God Bless the Child|Billie Holiday / Arthur Herzog Jr.|1941|B|0|Billie Holiday
+Lover Man|Jimmy Davis|1941|B|0|Billie Holiday
+Willow Weep for Me|Ann Ronell|1932|B|0|
+My One and Only Love|Guy Wood|1953|B|0|John Coltrane & Johnny Hartman
+Tenderly|Walter Gross|1946|B|0|
+Emily|Johnny Mandel|1964|W|0|Bill Evans
+The Shadow of Your Smile|Johnny Mandel|1965|N|0|
+Yesterdays|Jerome Kern|1933|B|0|
+The Way You Look Tonight|Jerome Kern|1936|S|0|
+Smoke Gets in Your Eyes|Jerome Kern|1933|B|0|
+Over the Rainbow|Harold Arlen|1939|B|0|
+Stormy Weather|Harold Arlen|1933|B|0|
+Come Rain or Come Shine|Harold Arlen|1946|S|0|
+It's Only a Paper Moon|Harold Arlen|1933|S|0|
+Get Happy|Harold Arlen|1930|S|0|
+Out of This World|Harold Arlen|1945|M|0|
+On the Sunny Side of the Street|Jimmy McHugh|1930|S|0|
+I Can't Give You Anything but Love|Jimmy McHugh|1928|S|0|
+Sweet Georgia Brown|Ben Bernie / Maceo Pinkard|1925|S|0|
+Honeysuckle Rose|Fats Waller|1929|S|0|
+Ain't Misbehavin'|Fats Waller|1929|S|0|
+Tea for Two|Vincent Youmans|1925|S|0|
+There Is No Greater Love|Isham Jones|1936|S|0|
+How High the Moon|Morgan Lewis|1940|S|0|Ella Fitzgerald
+Just Friends|John Klenner|1931|S|0|
+If I Should Lose You|Ralph Rainger|1935|S|0|
+East of the Sun|Brooks Bowman|1934|S|0|
+Gone with the Wind|Allie Wrubel|1937|S|0|
+Witchcraft|Cy Coleman|1957|S|0|
+A Beautiful Friendship|Donald Kahn|1956|S|0|`;
+
+// iReal Pro「Jazz 1460 Standards」曲目（只取曲名、作曲、風格、調性）
+const LIBRAW=`9.20 Special|Earl Warren|S|C
+26-2|John Coltrane|S|F
+52nd Street Theme|Thelonious Monk|S|C
+500 Miles High|Chick Corea|N|E-
+502 Blues|Jimmy Rowles|W|A-
+A Ballad|Gerry Mulligan|B|C
+A Beautiful Friendship|Donald Kahn|S|C
+A Blossom Fell|Barnes / Cornelius|B|Bb
+A Certain Smile|Fain / Webster|S|F
+A Child Is Born|Thad Jones|W|Bb
+A Felicidade|Antonio Carlos Jobim|N|A-
+A Fine Romance|Jerome Kern|S|C
+A Flower Is A Lovesome Thing|Billy Strayhorn|B|Db
+A Foggy Day|George Gershwin|S|F
+A Ghost Of A Chance|Victor Young|B|C
+A Kiss To Build A Dream On|Kalmar / Ruby / Hammerstein|S|C
+A Little Tear|Deodato / Valle|N|Db
+A Lovely Way To Spend An Evening|Jimmy McHugh|B|F
+A Night In Tunisia|Dizzy Gillespie|L|D-
+A Nightingale Sang In Berkeley Square|Manning Sherwin|B|Eb
+A Pretty Girl Is Like A Melody|Irving Berlin|S|G
+A Shade Of Jade|Joe Henderson|S|C-
+A Sleepin' Bee|Harold Arlen|S|Ab
+A Smooth One|Benny Goodman|S|F
+A Sound For Sore Ears|Jimmy Heath|O|Eb
+A Sunday Kind Of Love|Belle / Prima / Leonard / Rhodes|B|F
+A Taste Of Honey|Marlow / Scott|W|D-
+A Time For Love|Johnny Mandel|B|F
+A Tisket A Tasket|Traditional|S|Eb
+A Weaver Of Dreams|Victor Young|S|C
+A Wonderful Day Like Today|Bricusse / Newley|S|Eb
+Ablution|Lennie Tristano|S|Ab
+Ac-Cent-Tchu-Ate The Positive|Harold Arlen|S|F
+Across The Alley From The Alamo|Joe Greene|S|F
+Adam's Apple|Wayne Shorter|O|Ab
+Affirmation|José Feliciano|O|B-
+African Flower|Duke Ellington|L|Eb-
+The African Queen|Horace Silver|S|C-
+Afro Blue|Mongo Santamaria|W|F-
+Afro Centric|Joe Henderson|S|Db
+After You|Cole Porter|B|C
+After You've Gone|Henry Creamer|S|Bb
+Afternoon In Paris|John Lewis|S|C
+Again|Lionel Newman|B|G
+Agua De Beber|Antonio Carlos Jobim|N|D-
+Ahmid-6|Pat Metheny|O|C
+Ain't Misbehavin'|Fats Waller|S|C
+Ain't She Sweet|Milton Ager|S|Eb
+Airegin|Sonny Rollins|S|F-
+Airmail Special|Charlie Christian|S|C
+Aisha|McCoy Tyner|B|A-
+Alexander's Ragtime Band|Irving Berlin|S|F
+Alfie|Burt Bacharach|B|Bb
+Alfie's Theme|Sonny Rollins|S|Bb-
+Alice In Wonderland|Sammy Fain|W|C
+All About Ronnie|Joe Greene|B|Bb
+All Alone|Irving Berlin|W|F
+All At Once You Love Her|Rodgers / Hammerstein|S|F
+All Blues|Miles Davis|W|G
+All By Myself|Irving Berlin|S|C
+All God's Chillun Got Rhythm|Kahn / Kaper|S|F
+All My Tomorrows|Jimmy Van Heusen|B|G
+All Of A Sudden My Heart Sings|Herpin / Jamblan / Rome|B|C
+All Of Me|Gerald Marks|S|C
+All Of You|Cole Porter|S|Eb
+All Or Nothing At All|Arthur Altman|S|A-
+All The Things You Are|Jerome Kern|S|Ab
+All The Way|Jimmy Van Heusen|B|Eb
+All Through The Day|Kern / Hammerstein|S|F
+All Through The Night|Cole Porter|S|F
+All Too Soon|Duke Ellington|B|C
+Almost Like Being In Love|Frederick Loewe|S|Ab
+Alone Together|Arthur Schwartz|S|D-
+Alone Too Long|Arthur Schwartz|B|G
+Along Came Betty|Benny Golson|S|Ab
+Always|Irving Berlin|W|F
+Always And Forever|Pat Metheny|B|A-
+Am I Blue?|Harry Akst|S|F
+Among My Souvenirs|Horatio Nicholls|B|Eb
+Ana Maria|Wayne Shorter|O|G
+And On The Third Day|Michael Gibbs|S|D
+And The Angels Sing|Ziggy Elman|S|Eb
+And What If I Don't|Herbie Hancock|S|Eb
+Angel Eyes|Matt Dennis|B|C-
+Anthropology|Charlie Parker|S|Bb
+Anything Goes|Cole Porter|S|C
+April|Lennie Tristano|S|G
+April In Paris|Vernon Duke|S|C
+April Joy|Pat Metheny|O|F
+April Skies|Buddy Collette|S|G
+Aren't You Glad You're You|Jimmy Van Heusen|S|F
+Armageddon|Wayne Shorter|S|Bb-
+Armando's Rhumba|Chick Corea|L|C-
+As Long As I Live|Harold Arlen|S|F
+As Time Goes By|Herman Hupfeld|B|Eb
+Ask Me Now|Thelonious Monk|B|Db
+At Last|Harry Warren|S|C
+At Long Last Love|Cole Porter|S|C
+Au Privave|Charlie Parker|S|F
+Autumn In New York|Vernon Duke|B|F
+Autumn Leaves|Joseph Kosma|S|G-
+Autumn Nocturne|Gannon / Myrow|S|C
+Avalon|Jolson / Sylva / Rose|S|Bb
+Ba-lue Bolivar Ba-lues-are|Thelonious Monk|S|Bb
+Baby, Won't You Please Come Home|Warfield / Williams|S|G
+Background Music|Warne Marsh|S|Ab
+Backstage Sally|Wayne Shorter|S|F-
+The Backward Step|Nicholas Payton|O|Bb-
+Bags and Trane|Milt Jackson|S|C-
+Bags' Groove|Milt Jackson|S|F
+The Balance|Dave Holland|O|G-
+Ballad For Very Tired And Very Sad Lotus Eaters|Billy Strayhorn|S|Ab
+Ballade|Charlie Parker|B|F
+Baltimore Oriole|Hoagy Carmichael|B|G-
+Barbados|Charlie Parker|L|F
+Barbara|Horace Silver|W|Eb
+Bark For Barksdale|Gerry Mulligan|S|F
+Basin Street Blues|Spencer Williams|S|Bb
+The Bat|Pat Metheny|B|G
+Baubles, Bangles and Beads|Borodin / Wright / Forrest|W|Ab
+Be Careful It's My Heart|Irving Berlin|S|F
+Be My Love|Nikolaus Brodszky|S|G
+Be-Bop|Dizzy Gillespie|S|F-
+Bean And The Boys|Coleman Hawkins|S|Ab
+Beatrice|Sam Rivers|S|F
+Beautiful Love|Victor Young|S|D-
+Beauty And The Beast|Wayne Shorter|O|F
+Begin The Beguine|Cole Porter|S|C
+Bein' Green|Joe Raposo|O|Bb
+Bellarosa|Elmo Hope|S|Eb
+Bemsha Swing|Thelonious Monk|S|C
+Benny's Tune|Lionel Loueke|L|Db
+Bernie's Tune|Bernie Miller|S|D-
+Besame Mucho|Consuelo Velazques|N|D-
+Bess You Is My Woman|George Gershwin|B|Bb
+Bessie's Blues|John Coltrane|S|Eb
+The Best Is Yet To Come (Page 1)|Cy Coleman|S|Ab
+The Best Is Yet To Come (Page 2)|Cy Coleman|S|Ab
+The Best Thing For You Is Me|Irving Berlin|S|C
+The Best Things In Life Are Free|DeSylva / Brown / Henderson|S|C
+Better Days Ahead|Pat Metheny|L|C
+Better Git It In Your Soul|Charles Mingus|S|F
+Better Than Anything|Loughborough / Wheat|W|D
+Between The Devil And The Deep Blue Sea|Harold Arlen|S|F
+Bewitched|Richard Rodgers|B|C
+Beyond The Blue Horizon|Whiting / Harding|S|Bb
+Beyond The Sea|Charles Trenet|S|F
+Bidin' My Time|George Gershwin|S|Eb
+Big Nick|John Coltrane|S|G
+The Big Push|Wayne Shorter|S|Db
+Bill Bailey, Won't You Please Come Home|Hughie Cannon|S|G
+Bill's Hit Tune|Bill Evans|S|C-
+Billie's Bounce|Charlie Parker|S|F
+Billy Boy|Traditional|S|C
+Birk's Works|Dizzy Gillespie|S|F-
+The Birth Of The Blues|Ray Henderson|S|C
+Black And Blue|Fats Waller|S|C
+Black And Tan Fantasy|Ellington / Miley|S|Bb-
+Black Butterfly|Ellington / Carruthers / Mills|S|F
+Black Coffee|Burke / Webster|S|C
+Black Narcissus|Joe Henderson|W|G#-
+Black Nile|Wayne Shorter|S|D-
+Blackberry Winter|Alec Wilder|B|F
+Blame It On My Youth|Oscar Levant|B|Eb
+Blood Count|Billy Strayhorn|B|D
+Bloomdido|Charlie Parker|S|Bb
+Blue (And Broken Hearted)|Leslie / Handman / Clarke|S|Bb
+Blue And Sentimental|Livingstone / David / Basie|B|Eb
+Blue Bossa|Kenny Dorham|N|C-
+Blue Champagne|Watts / Ryerson / Eaton|S|F
+Blue Daniel|Frank Rosolino|W|D
+Blue In Green|Miles Davis, Bill Evans|B|D-
+Blue Lou|Irving Mills|S|Bb
+Blue Monk|Thelonious Monk|S|Bb
+Blue Moon|Richard Rodgers|S|Eb
+The Blue Room|Richard Rodgers|S|F
+Blue Silver|Horace Silver|S|Eb-
+Blue Skies|Irving Berlin|S|C
+Blue Sphere|Thelonious Monk|S|Bb
+Blue Turning Grey Over You|Fats Waller|S|Bb
+Blueberry Hill|Lewis / Stock / Rose|S|Eb
+Bluehawk|Thelonious Monk|S|Bb
+Blues Connotation|Ornette Coleman|S|Bb
+Blues Five Spot|Thelonious Monk|S|Bb
+Blues For Alice|Charlie Parker|S|F
+Blues For Wood|Woody Shaw|S|F-
+Blues In The Closet|Oscar Pettiford|S|Ab
+Blues In The Night|Harold Arlen|S|G
+Blues March|Benny Golson|S|Bb
+Bluesette|Toots Thielemans|W|Bb
+Body And Soul|Johnny Green|B|Db
+Bohemia After Dark|Oscar Pettiford|S|G-
+Bolivia|Cedar Walton|S|D
+Boo Boo's Birthday|Thelonious Monk|S|C
+Booker's Waltz|Booker Little|W|Ab
+Boplicity|Cleo Henry|S|F
+Born To Be Blue|Wells / Torme|B|C
+Bossa Antigua|Paul Desmond|N|Ab
+The Boulevard Of Broken Dreams|Dubin / Warren|B|D-
+Bouncin' With Bud|Bud Powell|S|Bb
+Bourbon Street Parade|Paul Barbarin|S|Ab
+The Boy Next Door|Martin / Blane|W|C
+Boy, What A Night|Lee Morgan|S|Bb
+Brake's Sake|Thelonious Monk|S|G
+Brazil (Aquarela Do Brasil)|Ary Barroso|L|D
+Brazilian Like|Michel Petrucciani|N|Bb-
+Brazilian Suite|Michel Petrucciani|N|Bb-
+The Breeze And I|Ernesto Lecuona|L|Eb
+Bright Boy|John Bright|S|Eb
+Bright Mississippi|Thelonious Monk|S|Ab
+Bright Size Life|Pat Metheny|O|D
+Brilliant Corners|Thelonious Monk|S|Bb
+Broadway|William / Henri / Woode|S|Bb
+Brother Can You Spare A Dime|Yarburg / Gorney|S|C-
+Brotherhood Of Man|Frank Loesser|S|Eb
+Bud Powell|Chick Corea|S|F
+Budo|Davis / Powell|S|Ab
+Bunko|Lennie Niehaus|S|F
+But Beautiful|Jimmy Van Heusen|B|G
+But Not For Me|George Gershwin|S|Eb
+Butch And Butch|Oliver Nelson|S|G
+Butterfly|Herbie Hancock|O|F-
+Butterfly Dreams|Stanley Clarke|W|C
+By Myself|Arthur Schwartz|S|F
+Bye Bye Baby|Jule Styne|S|Bb
+Bye Bye Blackbird|Ray Henderson|S|F
+Bye Bye Blues|Hamm / Bennett / Lown / Gray|S|C
+Bye-Ya|Thelonious Monk|S|Ab
+C-Jam Blues|Duke Ellington|S|C
+C.T.A.|Jimmy Heath|S|Bb
+C'est Si Bon|Henri Betti|S|Bb
+Cabaret|Kander / Ebb|S|Eb
+Cabin in the Sky|Vernon Duke|S|G
+Call Me|Tony Hatch|N|G
+Call Me Irresponsible|Jimmy Van Heusen|S|F
+Can't Help Lovin' Dat Man|Jerome Kern|S|Eb
+Can't We Be Friends|Swift / James|S|Eb
+Candy|David / Whitney / Kramer|S|Bb
+Cantaloupe Island|Herbie Hancock|O|F-
+Captain Marvel|Chick Corea|L|C
+Caravan|Duke Ellington|L|F-
+Caribbean Fire Dance|Joe Henderson|L|D-
+Catch Me|Joe Pass|S|D-
+Celia|Bud Powell|S|Bb
+Central Park West|John Coltrane|B|B
+Ceora|Lee Morgan|N|Ab
+Chameleon|Herbie Hancock|O|Bb-
+Chan's Song (Never Said)|Herbie Hancock - Stevie Wonder|O|Eb
+Change Of Heart|Pat Metheny|O|E
+Change Partners|Irving Berlin|S|F
+Chant|Duke Pearson|S|C-
+Charleston|James Johnson|S|Bb
+The Chase|Dexter Gordon|S|Bb
+Chasin' The Trane|John Coltrane|S|F
+Cheek To Cheek|Irving Berlin|S|C
+Cheers|Howard McGhee|S|Bb
+Cheese Cake|Dexter Gordon|S|C-
+Cheetah|Kenny Burrell|S|Bb
+Chega De Saudade (No More Blues)|Antonio Carlos Jobim|N|D-
+Chelsea Bridge|Billy Strayhorn|B|Db
+Cherokee|Ray Noble|S|Bb
+Cheryl|Charlie Parker|S|C
+Chicago|Fred Fisher|S|C
+The Chicken|Pee Wee Ellis|O|Bb
+Children Of The Night|Wayne Shorter|S|C-
+Chucho|Paquito D'Rivera|L|D-
+Close Enough For Love|Mandel / Williams|B|Ab
+Close Your Eyes|Bernice Petkere|S|Eb-
+Cold Duck Time|Eddie Harris|O|F
+Come Back To Me|Alan Lerner, Burton Lane|S|F
+Come Fly With Me|Jimmy Van Heusen|S|C
+Come Rain Or Come Shine|Harold Arlen|S|F
+Come Sunday|Duke Ellington|B|Bb
+Comes Love|Brown / Stept / Tobias|S|G-
+Comrade Conrad|Bill Evans|S|G-
+Con Alma|Dizzy Gillespie|L|C
+Conception|George Shearing|S|Db
+Conference Of The Birds|Dave Holland|O|F
+Confirmation|Charlie Parker|S|F
+Contemplation|McCoy Tyner|W|C-
+Continuum|Jaco Pastorius|O|E
+The Cool One|Benny Golson|S|G
+Copenhagen|Davis / Melrose|S|Bb
+Coral|Keith Jarrett|B|C-
+Corcovado|Antonio Carlos Jobim|N|C
+The Core|Freddie Hubbard|S|Eb-
+Cottage For Sale|Willard Robison|S|Eb
+Cotton Tail|Duke Ellington|S|Bb
+Could It Be You|Cole Porter|B|Bb
+Countdown|John Coltrane|S|Bb
+Country|Keith Jarrett|O|Eb
+Cousin Mary|John Coltrane|S|Ab
+Crazy He Calls Me|Carl Sigman|B|F
+Crazy Rhythm|Wolfe / Kahn / Meyer|S|F
+Creole Love Call|Duke Ellington|S|Bb
+Crepuscule With Nellie|Thelonious Monk|B|Ab
+Crisis|Freddie Hubbard|S|B
+Criss Cross|Thelonious Monk|S|G-
+Crosscurrent|Lennie Tristano|S|F
+Cry Me A River|Arthur Hamilton|B|Eb
+Crystal Silence|Chick Corea|B|A-
+Cute|Neal Hefti|S|F
+Cyclic Episode|Sam Rivers|S|C
+Cynthia's In Love|Owens / White / Gish|S|Eb
+Daahoud|Clifford Brown|S|Eb
+Dance Cadaverous|Wayne Shorter|W|C
+Dance Of The Infidels|Bud Powell|S|F
+Dancing In The Dark|Arthur Schwartz|S|C
+Dancing On The Ceiling|Richard Rodgers|B|F
+Danny Boy|Traditional|S|C
+Darn That Dream|Jimmy Van Heusen|B|G
+Dat Dere|Bobby Timmons|S|C-
+Day By Day|Cahn / Stordahl / Weston|S|G
+Day Dream|Strayhorn / Ellington|B|F
+Day Dreaming|Jerome Kern|B|Bb
+Day In, Day Out|Rube Bloom|S|C
+Day Waves|Chick Corea|L|D-
+Daybreak|Adamson / Grofe|S|Eb
+Days And Nights Waiting|Keith Jarrett|O|D
+Days Of Wine And Roses|Henry Mancini|S|F
+Dear John|Freddie Hubbard|S|B
+Dear Lord|John Coltrane|S|D
+Dear Old Stockholm|Traditional|S|D-
+Dearly Beloved|Jerome Kern|S|C
+Decision|Sonny Rollins|S|F-
+Dedicated To You|Cahn / Chaplin / Zaret|B|Bb
+Deed I Do|Hirsch / Rose|S|C
+Deep Purple|Peter De Rose|S|F
+Del Sasser|Sam Jones|S|Eb
+Deluge|Wayne Shorter|S|Eb-
+Desafinado|Antonio Carlos Jobim|N|F
+Desafinado (Original)|Antonio Carlos Jobim|N|E
+Desert Air|Chick Corea|W|F-
+Detour Ahead|Frigo - Carter - Ellis|B|C
+Devil May Care|Dorough / Kirk|S|G-
+Dewey Square|Charlie Parker|S|Eb
+Dexterity|Charlie Parker|S|Bb
+Diane|Rapee / pollack|S|Eb
+Dienda|Kenny Kirkland|W|C
+Dig|Miles Davis|S|Ab
+Dinah|Harry Akst|S|G
+Dindi|Antonio Carlos Jobim|N|Eb
+Diverse|Charlie Parker|S|Bb-
+Django|John Lewis|S|F-
+Do It Again|Gershwin De Sylva|B|F
+Do Nothin' Til You Hear From Me|Duke Ellington|S|Bb
+Do You Know What It Means?|Louis Alter|S|C
+Dolores|Wayne Shorter|S|Db
+Dolphin Dance|Herbie Hancock|S|Eb
+The Dolphin|Luiz Eca|N|E
+Domingo|Benny Golson|S|C-
+Don't Be That Way|Edgar Sampson|S|Db
+Don't Blame Me|Jimmy McHugh|B|C
+Don't Explain|Billie Holiday|B|D-
+Don't Fence Me In|Cole Porter|S|F
+Don't Get Around Much Anymore|Duke Ellington|S|C
+Don't Go To Strangers|Kent / Mason / Evans|B|Bb
+Don't Know Why|Jesse Harris|B|Bb
+Don't Misunderstand|Gordon Parks|S|F
+Don't Take Your Love From Me|Henry Nemo|B|C
+Don't Worry 'Bout Me|Rube Bloom|B|Ab
+Donna Lee|Charlie Parker|S|Ab
+Down By The Riverside|Traditional|S|F
+Down For Double|Freddie Green|S|Bb
+Down In The Depths|Cole Porter|S|G
+Doxy|Sonny Rollins|S|Bb
+Dream|Johnny Mercer|S|Bb
+Dream A Little Dream Of Me|Schwendt / Andre / Kahn|B|G
+Dream Dancing|Cole Porter|S|C
+Dreamsville|Henry Mancini|B|C
+Driftin'|Herbie Hancock|S|Eb
+Duke Ellington's Sound Of Love|Charles Mingus|B|Db
+The Duke|Dave Brubeck|S|C
+E.S.P.|Wayne Shorter|S|F
+Early Autumn|Burns / Herman|B|C
+East Of The Sun|Brooks Bowman|S|G
+East St. Louis Toodle-oo|Ellington / Milley|S|C-
+Easter Parade|Irving Berlin|S|Bb
+Easy Does It|Oliver / Young|S|C
+Easy Living|Ralph Rainger|B|F
+Easy Street|Alan Jones|S|Eb
+Easy To Love|Cole Porter|S|G
+Ecaroh|Horace Silver|S|Db
+Eclypso|Tommy Flanagan|L|Eb
+Edda|Wayne Shorter|S|G
+Eiderdown|Steve Swallow|S|G-
+Eighty One|Ron Carter|O|F
+Eisenhower|John Scofield|S|Eb
+El Cajon|Johnny Mandel|N|Bb
+El Gaucho|Wayne Shorter|N|F
+Elora|J.J. Johnson|S|Bb
+Embraceable You|George Gershwin|B|G
+Emily|Johnny Mandel|W|G
+The End Of A Love Affair|Edward Redding|B|F
+Epilogue|Bill Evans|S|Eb
+Epistrophy|Thelonious Monk, Kenny Clarke|S|Db
+Equinox|John Coltrane|S|C#-
+Eronel|Thelonious Monk|S|G
+Estate|Bruno Martino|N|B-
+Eternal Triangle|Sonny Stitt|S|Bb
+Every Time We Say Goodbye|Cole Porter|B|Eb
+Everybody's Song But My Own|Kenny Wheeler|W|C-
+Everything Happens To Me|Matt Dennis|B|Bb
+Everything I Have Is Yours|Burton Lane|B|C
+Everything I Love|Cole Porter|S|F
+Everything I've Got Belongs To You|Rodgers / Hart|S|Eb
+Evidence|Thelonious Monk|S|Eb
+Exactly Like You|Jimmy McHugh|S|C
+Eye of the Hurricane|Herbie Hancock|S|F-
+Fall|Wayne Shorter|B|E-
+Falling Grace|Steve Swallow|O|Ab
+Falling In Love Again|Frederick Hollander|W|C
+Falling In Love With Love|Richard Rodgers|W|Bb
+Fantasy in D (or Ugetsu)|Cedar Walton|S|D
+Farmer's Trust|Pat Metheny|W|C
+Fascinating Rhythm|George Gershwin|S|F
+Fascination|Fernando Dante Marchetti|W|C
+Favela|Antonio Carlos Jobim|N|A-
+Fee-Fi-Fo-Fum|Wayne Shorter|S|Bb
+Feel Like Makin' Love|Eugene McDaniels|O|Eb
+Feels So Good|Chuck Mangione|O|F
+Fever|Davenport / Cooley|S|A-
+Fine And Dandy|Kay Swift|S|F
+Fine And Mellow|Billie Holiday|S|F
+Firm Roots|Cedar Walton|S|Eb
+First Song|Charlie Haden|B|C-
+Five Brothers|Gerry Mulligan|S|C
+Flamenco Sketches|Davis / Evans|B|C
+Flamingo|Ted Grouya|B|F
+Flat Foot Floogee|Gaillard / Stuart / Green|S|F
+Flintstones|Hoyt Curtain|S|Bb
+Fly Me To The Moon|Bart Howard|S|C
+Flying Home|Goodman / Hampton|S|Eb
+The Folks Who Live On The Hill|Jerome Kern|B|C
+Fools Rush In|Rube Bloom|S|C
+Footprints|Wayne Shorter|W|C-
+For All We Know|Fred Coots|B|Eb
+For Heaven's Sake|Edwards / Meyer / Bretton|B|F
+For Jan|Kenny Wheeler|W|A
+For Minors Only|Jimmy Heath|S|C-
+For Once In My Life|Orlando Murden|S|Bb
+For Sentimental Reasons|William Best|S|F
+For You, For Me, For Evermore|George Gershwin|S|Eb
+Forest Flower|Charles Lloyd|N|C
+Forever Sonny|Jimmy Heath|N|Bb
+Four|Miles Davis|S|Eb
+Four Brothers|Jimmy Giuffre|S|Ab
+Four In One|Thelonious Monk|S|Eb
+Four On Six|Wes Montgomery|S|G-
+Fran Dance|Miles Davis|S|Bb
+Freckle Face|Sammy Nestico|S|Bb
+Freddie Freeloader|Miles Davis|S|Bb
+Freight Train|Tommy Flanagan|S|Ab
+Frenesi|Alberto Dominguez|L|Ab
+Friday The 13th|Thelonious Monk|S|G
+The Frim Fram Sauce|Joe Richardel|S|Bb
+From This Moment On|Cole Porter|S|F-
+Fuchsia Swing Song|Sam Rivers|S|Eb
+Full House|Wes Montgomery|W|F-
+Funk In Deep Freeze|Hank Mobley|S|Ab
+Funkallero|Bill Evans|S|C-
+Gallop's Gallop|Thelonious Monk|S|Ab
+Gary's Notebook|Lee Morgan|W|C-
+Gee Baby, Ain't I Good To You|Don Redman|S|Eb
+The Gentle Rain|Luiz Bonfa|N|A-
+Gentle Wind And Falling Tear|Gary Burton|B|Ab
+Georgia On My Mind|Hoagy Carmichael|S|F
+Get Happy|Harold Arlen|S|F
+Get Me To The Church On Time|Alan Lerner|S|G
+Get Out Of Town|Cole Porter|S|Bb
+Giant Steps|John Coltrane|S|Eb
+The Girl From Ipanema|Antonio Carlos Jobim|N|F
+Girl Talk|Neal Hefti|S|F
+Give Me The Simple Life|Rube Bloom|S|Eb
+Glad To Be Unhappy|Rodgers / Hart|B|F
+Gloria's Step|Scott LaFaro|S|F
+The Glory Of Love|Billy Hill|B|G
+God Bless The Child|Herzog / Holiday|B|Eb
+Godchild|George Wallington|S|Ab
+Golden Earring|Jay Livingston|S|C-
+Gone With The Wind|Allie Wrubel|S|Eb
+Good Bait|Tadd Dameron|S|Bb
+The Good Life|Sacha Distel|B|Ab
+Good Morning Heartache|Drake / Fisher / Higginbotham|B|C-
+Goodbye|Gordon Jenkins|B|C
+Goodbye Pork Pie Hat|Charles Mingus|B|Eb
+Got A Match?|Chick Corea|S|D-
+Grand Central|John Coltrane|S|Bb-
+The Gravy Waltz|Ray Brown|W|C
+Green Chimneys|Thelonious Monk|S|G#-
+Gregory Is Here|Horace Silver|N|Bb
+Groovin' High|Dizzy Gillespie|S|Eb
+H & H|Pat Metheny|S|C
+Hackensack|Thelonious Monk|S|F
+Half Nelson|Miles Davis|S|C
+Hallelujah I Love Her So|Ray Charles|S|Bb
+Hallucinations|Bud Powell|S|F
+Happiness Is A Thing Called Joe|Harold Arlen|S|F
+Happy Little Sunbeam|Russ Freeman|S|F
+Happy Talk|Rodgers Hammerstein II|S|F
+Harlem Nocturne|Hagen / Rogers|S|G-
+Harlequin|Wayne Shorter|B|A
+Haunted Heart|Arthur Schwartz|B|Eb
+Have You Met Miss Jones?|Richard Rodgers|S|F
+He's A Tramp|Lee / Burke|S|G
+Heart And Soul|Hoagy Carmichael|S|F
+Heat Wave|Irving Berlin|S|G
+Heaven|Duke Ellington|B|Bb
+Hello|Milt Jackson|B|G
+Hello Dolly|Jerry Herman|S|C
+Hello Young Lovers|Richard Rogers|S|C
+Here's That Rainy Day|Jimmy Van Heusen|B|G
+Here's That Sunny Day|Barney Kessel|N|A
+Here's To Life|Artie Butler|B|C-
+Here's To My Lady|Bloom / Mercer|S|Eb
+Herzog|Bobby Hutcherson|S|F
+Hey There|Alder / Ross|S|Eb
+Heyoke|Kenny Wheeler|W|F
+Hideaway|David Sanborn|S|Ab
+High Fly|Randy Weston|S|C
+High Hopes|Jimmy Van Heusen|S|F
+Hindsight|Cedar Walton|S|C
+Hocus-Pocus|Lee Morgan|S|F
+Holy Land|Cedar Walton|S|C-
+Home At Last|Hank Mobley|N|Bb
+Home Cookin'|Horace Silver|S|F
+Homecoming|Dave Holland|S|Eb
+Honeysuckle Rose|Fats Waller|S|F
+Horace-Scope|Horace Silver|S|Db
+Hot House|Tadd Dameron|S|C
+House Of Jade|Wayne Shorter|S|C-
+How About You|Burton Lane|S|F
+How Are Things In Glocca Morra|Burton Lane|B|F
+How Deep Is The Ocean|Irving Berlin|S|Eb
+How High The Moon|Morgan Lewis|S|G
+How Insensitive|Antonio Carlos Jobim|N|D-
+How Little We Know|Hoagy Carmichael|S|F
+How Long Has This Been Going On?|George Gershwin|B|F
+How My Heart Sings|Earl Zindars|W|C
+Humpty Dumpty|Chick Corea|S|C
+Hungaria|Django Reinhardt|S|G
+I Ain't Got Nobody|Graham / Williams|S|G
+I Believe In You|Frank Loesser|S|G
+I Can't Believe That You're In Love With Me|Jimmy McHugh|S|C
+I Can't Get Started|Vernon Duke|B|C
+I Can't Give You Anything But Love|Jimmy McHugh|S|F
+I Concentrate On You|Cole Porter|S|Eb
+I Could Have Danced All Night|Frederick Loewe|S|C
+I Could Write A Book|Richard Rodgers|S|C
+I Cover The Waterfront|Johnny Green|B|G
+I Cried For You|Freed / Arnheim / Lyman|B|F
+I Didn't Know About You|Duke Ellington|B|F
+I Didn't Know What Time It Was|Richard Rodgers|S|G
+I Don't Know Enough About You|Peggy Lee|S|C
+I Don't Want To Miss Mississippi|Serger Ellis|S|G
+I Fall In Love Too Easily|Jule Styne|B|Eb
+I Feel Pretty|Bernstein / Sondheim|W|C
+I Found A New Baby|Palmer / Williams|S|F
+I Get A Kick Out Of You|Cole Porter|S|Eb
+I Get Along Without You|Hoagy Carmichael|B|Bb
+I Got It Bad|Duke Ellington|B|G
+I Got Rhythm|George Gershwin|S|Bb
+I Got The Sun In The Morning|Irving Berlin|S|F
+I Gotta Right To Sing The Blues|Harold Arlen|B|Bb
+I Guess I'll Hang My Tears Out To Dry|Jule Styne|B|C
+I Guess I'll Have To Change My Plan|Arthur Schwartz|B|C
+I Hadn't Anyone Till You|Ray Noble|S|F
+I Have Dreamed|Rodgers / Hammerstein|S|F
+I Hear A Rhapsody|Fragos / Baker / Gasparre|S|Eb
+I Hear Music|Burton Lane|S|F
+I Left My Heart In San Francisco|George Cory|B|C
+I Let A Song Go Out Of My Heart|Duke Ellington|S|Eb
+I Like The Likes Of You|Vernon Duke|S|Eb
+I Love Being Here With You|Bill Schluger, Peggy Lee|S|Bb
+I Love Paris|Cole Porter|S|C-
+I Love You|Cole Porter|S|F
+I Loves You Porgy|George Gershwin|B|F
+I May Be Wrong|Henry Sullivan|S|Eb
+I Mean You|Thelonious Monk|S|F
+I Only Have Eyes For You|Harry Warren|B|C
+I Remember Clifford|Benny Golson|B|Eb
+I Remember You|Victor Schertzinger|S|F
+I See Your Face Before Me|Arthur Schwartz|B|Eb
+I Should Care|Cahn / Stordahl / Weston|S|C
+I Surrender Dear|Harry Barris|B|C
+I Think Of You|Elliot / Marcotte|B|Ab
+I Thought About You|Jimmy Van Heusen|B|F
+I Used To Be Color Blind|Irving Berlin|S|Eb
+I Want To Be Happy|Vincent Youmans|S|C
+I Want To Talk About You|Billy Eckstine|B|Eb
+I Was Doing All Right|George Gershwin|S|G
+I Will Wait For You|Michel Legrand|S|F
+I Wish I Knew|Harry Warren|B|G
+I Wish I Knew How It Would Feel To Be Free|Billy Taylor|O|F
+I Wish I Were In Love Again|Richard Rodgers|S|G
+I Wish You Love|Charles Trenet|S|Eb
+I Won't Dance|Jerome Kern|S|C
+I'll Be Around|Alec Wilder|B|C
+I'll Be Seeing You|Sammy Fain|S|Eb
+I'll Close My Eyes|Reid / Kaye|S|F
+I'll Get By (As Long As I Have You)|Ahlert / Turk|S|C
+I'll Never Be The Same|Khan / Malneck / Signorelli|S|F
+I'll Never Smile Again|Ruth Lowe|B|Eb
+I'll Only Miss Her When I Think Of Her|Cahn / VanHeusen|S|G
+I'll Remember April|Raye / DePaul|S|G
+I'll See You In My Dreams|Jones / Kahn|S|F
+I'll Take Romance|Ben Oakland|W|F
+I'm A Fool To Want You|Herron / Sinatra / Wolf|B|E-
+I'm All Smiles|Leonard / Martin|W|D
+I'm Always Chasing Rainbows|Harry Carroll|S|G
+I'm An Old Cowhand|Johnny Mercer|S|Eb
+I'm Beginning To See The Light|Hodges / James / Ellington|S|C
+I'm Confessin' (That I Love You)|Daugherty / Neiberg / Reynolds|S|G
+I'm Getting Sentimental Over You|George Bassman|S|F
+I'm Glad There Is You|Jimmy Dorsey|B|F
+I'm Gonna Laugh You Right Out Of My Life|Cy Coleman|B|F
+I'm Gonna Sit Right Down and Write Myself A Letter|Fred Ahlert|S|G
+I'm In The Mood For Love|Jimmy McHugh|S|C
+I'm Just A Lucky So-And-So|Duke Ellington|S|G
+I'm Old Fashioned|Jerome Kern|S|F
+I'm Putting All My Eggs In One Basket|Irving Berlin|S|C
+I'm Sitting On Top Of The World|Louis / Henderson / Young|S|F
+I'm Through With Love|Kahn / Malneck / Livingston|B|F
+I've Found A New Baby|Palmer / Williams|S|Eb
+I've Got A Crush On You|George Gershwin|B|Bb
+I've Got My Love To Keep Me Warm|Irving Berlin|S|Eb
+I've Got The World On A String|Harold Arlen|S|F
+I've Got You Under My Skin|Cole Porter|S|Eb
+I've Grown Accustomed To Her Face|Frederick Loewe|B|Eb
+I've Heard That Song Before|Jule Styne|S|C
+I've Never Been In Love Before|Frank Loesser|S|Bb
+I've Told Eve'ry Little Star|Jerome Kern|S|F
+Idle Moments|Grant Green|S|C-
+If Ever I Would Leave You|Frederick Loewe|S|Bb
+If I Could Be With You|James Johnson|B|Eb
+If I Didn't Care|Jack Lawrence|S|Bb
+If I Had You|Campbell / Connelly / Shapiro|S|Bb
+If I Knew Then (What I Know Now)|Jurgens / Howard|S|Eb
+If I Loved You|Richard Rodgers|B|C
+If I Ruled The World|Leslie Bricusse|S|Eb
+If I Should Lose You|Ralph Rainger|S|Bb
+If I Were A Bell|Frank Loesser|S|F
+If There Is Someone Lovelier|Dietz / Schwartz|B|C
+If You Could See Me Now|Tadd Dameron|B|Eb
+If You Ever Should Leave|Cahn / Chaplin|S|C
+If You Never Come To Me (Inutil Paisagem)|Antonio Carlos Jobim|N|C
+Ill Wind|Harold Arlen|B|Bb
+Imagination|Jimmy Van Heusen|B|Eb
+Impressions|John Coltrane|S|D-
+In A Little Spanish Town|Wayne / Lewis / Young|S|G
+In A Mellow Tone (In A Mellotone)|Duke Ellington|S|Ab
+In a Sentimental Mood|Duke Ellington|B|D-
+In A Shanty In Old Shanty Town|Little / Siras|W|F
+In A Silent Way|Josef Zawinul|L|C#-
+In Her Family|Pat Metheny|O|E
+In Love In Vain|Kern Leo Robin Jerome|S|Bb
+In Pursuit Of The 27th Man|Horace Silver|L|C
+In The Cool, Cool, Cool Of The Evening|Hoagy Carmichael|S|F
+In The Middle Of A Kiss|Sam Coslow|S|C
+In The Still Of The Night|Cole Porter|S|F
+In The Wee Small Hours Of The Morning|Mann / Hilliard|B|C
+In Walked Bud|Thelonious Monk|S|Ab
+In Your Own Sweet Way|Dave Brubeck|S|Eb
+Incentive|Horace Silver|S|Ab
+The Inch Worm|Frank Loesser|W|F
+Indian Summer|Victor / Aldubin / Herbert|S|G
+Indiana (Back Home Again In)|James Hanley|S|F
+Infant Eyes|Wayne Shorter|B|Eb
+Inner Urge|Joe Henderson|S|G
+Interplay|Bill Evans|S|F-
+The Intrepid Fox|Freddie Hubbard|S|C-
+Invitation|Bronislau Kaper|O|C-
+Iris|Wayne Shorter|W|F-
+Irresistable You|Gene DePaul|S|F
+Is That So?|Duke Pearson|S|C
+Is You Is Or Is You Ain't (Ma' Baby)|Austin / Jordan|S|Ab
+Isfahan|Strayhorn / Ellington|S|Db
+Island Birdie|McCoy Tyner|L|Eb
+Isn't It A Pity|George Gershwin|B|C
+Isn't It Romantic?|Richard Rodgers|S|Eb
+Isn't This A Lovely Day (To Be Caught In The Rain)|Irving Berlin|S|Bb
+Isotope|Joe Henderson|S|C
+Israel|John Carisi|S|D-
+It Ain't Necessarily So|George Gershwin|S|G-
+It Could Happen To You|Jimmy Van Heusen|S|Eb
+It Don't Mean A Thing|Duke Ellington|S|Bb
+It Had To Be You|Isham Jones|S|G
+It Might As Well Be Spring|Richard Rodgers|S|G
+It Never Entered My Mind|Richard Rodgers|B|F
+It Only Happens When I Dance With You|Irving Berlin|S|C
+It Was So Good While It Lasted|Poll / Ackers|S|C
+It's A Big Wide Wonderful World|John Rox|W|Ab
+It's A Blue World|Wright / Forrest|S|F
+It's A Dance|Michel Petrucciani|W|C
+It's A Good Day|Peggy Lee|S|C
+It's A Lovely Day Today|Irving Berlin|S|Bb
+It's A Raggy Waltz|Dave Brubeck|W|G
+It's All Right With Me|Cole Porter|S|C-
+It's Been A Long Long Time|Jule Styne|B|F
+It's De-lovely|Cole Porter|S|F
+It's Easy To Remember|Richard Rodgers|B|Eb
+It's Impossible|Armando Manzanero|B|G
+It's Just Talk|Pat Metheny|L|C#-
+It's Magic|Jule Styne|B|Bb
+It's Only a Paper Moon|Harold Arlen|S|G
+It's The Talk Of The Town|Jerry Livingston|B|F
+It's You Or No One|Jule Styne|S|F
+Jackie-ing|Thelonious Monk|S|Bb
+Jaco|Pat Metheny|O|C-
+James|Pat Metheny|N|D
+Jazz Folk|John Abercrombie|S|C
+Je Ne Sais Pas|Hampton / Jones|S|F
+Jeannie's Song|Marchel Ivery|S|F
+Jeannine|Duke Pearson|S|Ab
+Jeepers Creepers|Harry Warren|S|Bb
+Jersey Bounce|Plater / Bradshaw / Johnson|S|F
+Jinrikisha|Joe Henderson|S|Ab
+Jitterbug Waltz|Fats Waller|W|Eb
+The Jody Grind|Horace Silver|O|Bb-
+Johnny Come Lately|Billy Strayhorn|S|G-
+The Joker|Lee Morgan|S|Eb
+Jordu|Duke Jordan|S|C-
+Joshua|Victor Feldman|S|D-
+Joy Spring|Clifford Brown|S|F
+Juju|Wayne Shorter|W|B
+Jumpin With Symphony Sid|Lester Young|S|Bb
+Just A Gigolo|Leonello Casucci|S|F
+Just A-Sittin' And A-Rockin|Ellington / Strayhorn / Gaines|S|Ab
+Just Friends|John Klenner|S|G
+Just In Time|Jule Styne|S|Bb
+Just In Tune|John Abercrombie|S|C
+Just One More Chance|Johnston / Coslow|S|G
+Just One Of Those Things|Cole Porter|S|F
+Just Squeeze Me|Duke Ellington|S|F
+Just You, Just Me|Jesse Greer|S|C
+Kary's Trance|Lee Konitz|S|A-
+Katrina Ballerina|Woody Shaw|W|G-
+Keepin' Myself For You|Vincent Youmans|B|Eb
+The Kicker|Joe Henderson|S|Bb
+Kids Are Pretty People|Thad Jones|S|D-
+Killer Joe|Benny Golson|S|C
+Klactoveedsedstene|Charlie Parker|S|Bb
+Ko Ko|Charlie Parker|S|Bb
+L.O.V.E.|Gabler / Kaempfert|S|G
+La Fiesta|Chick Corea|L|A
+La Vie En Rose|Guglielmi / Piaf / David|B|C
+Ladies In Mercedes|Steve Swallow|N|G
+Lady Bird|Tadd Dameron|S|C
+The Lady is a Tramp|Richard Rodgers|S|C
+Lady Sings The Blues|Nichols / Holiday|B|F-
+The Lady's In Love With You|Burton Lane|S|G
+Lakes|Pat Metheny|O|D
+Lament|J.J. Johnson|B|F-
+The Lamp Is Low|DeRose / Shefter|S|C
+Last Night When We Were Young|Harold Arlen|B|G
+The Last Time I Saw Paris|Henry Mancini|S|Ab
+Last Train Home|Pat Metheny|O|Bb
+Laura|David Raksin|B|C
+Laurie|Bill Evans|B|Bb
+Lazy Afternoon|Latouche / Moross|B|A-
+Lazy Bird|John Coltrane|S|G
+Lazy River|Hoagy Carmichael|S|F
+Lazybones|Carmichael / Mercer|S|C
+Leaving|Richie Beirach|O|Bb
+Leila|Wes Montgomery|S|C
+Lennie-Bird|Lennie Tristano|S|G
+Lennie's Pennies|Lennie Tristano|S|C-
+Let There Be Love|Rand / Grant|S|Eb
+Let There Be You|Young / Cavanaugh|S|C
+Let's Call The Whole Thing Off|George Gershwin|S|G
+Let's Call This|Thelonious Monk|S|G
+Let's Cool One|Thelonious Monk|S|Eb
+Let's Do It (Let's Fall In Love)|Cole Porter|S|Bb
+Let's Face The Music And Dance|Irving Berlin|S|C
+Let's Fall In Love|Harold Arlen|S|C
+Let's Get Away From It All|Dennis / Adair|S|Eb
+Let's Get Lost|Jimmy McHugh|S|C
+Li'l Darling|Neal Hefti|S|F
+Liberia|John Coltrane|S|D-
+Light Blue|Thelonious Monk|B|C
+Ligia|Antonio Carlos Jobim|N|B
+Like A Lover|Dori Caymmi-Nelson Motta|N|C
+Like Someone In Love|Jimmy Van Heusen|S|Eb
+Like Sonny|John Coltrane|N|Eb
+Lily of The Valley|Traditional|S|F
+Limbo|Wayne Shorter|W|C
+Limehouse Blues|Braham / Furber|S|Ab
+Line For Lyons|Gerry Mulligan|S|G
+Linger Awhile|Vincent Rose|S|F
+Litha|Chick Corea|S|D
+Little B's Poem|Bobby Hutcherson|W|F-
+Little Boat (O Barquinho)|Roberto Menescal|N|Bb
+Little Chicago Fire|Frank Foster|S|Bb
+Little Dancer|Tom Harrell|W|Db
+Little Girl Blue|Richard Rodgers|S|F
+Little Niles|Randy Weston|W|G-
+Little Peace In C For You|Michel Petrucciani|S|C
+Little Rootie Tootie|Thelonious Monk|S|Ab
+Little Sunflower|Freddie Hubbard|O|D-
+Little Waltz|Ron Carter|W|F-
+Little Willie Leaps|Charlie Parker|S|F
+Liza|George Gershwin|S|Eb
+Locomotion|John Coltrane|S|Bb
+Lone Jack (Page 1)|Pat Metheny|L|Bb-
+Lone Jack (Page 2 - Solos)|Pat Metheny|L|Bb-
+Lonely Dreams|Terry Gibbs|B|Bb
+Lonely Woman|Horace Silver|B|Eb-
+The Lonesome Road|Austin / Shilkret|B|Eb
+Long Ago And Far Away|Jerome Kern|S|F
+Lonnie's Lament|John Coltrane|S|C-
+Look For The Silver Lining|Jerome Kern|S|Eb
+The Look Of Love|Burt Bacharach|N|Bb
+Look To The Rainbow|Burton Lane|W|Eb
+Look To The Sky|Antonio Carlos Jobim|N|Eb
+Looking Up|Michel Petrucciani|L|A
+The Loop|Chick Corea|W|F
+Lost|Wayne Shorter|S|G
+Lotus Blossom|Billy Strayhorn|W|Bb
+Love For Sale|Cole Porter|S|Bb-
+Love Is Just Around The Corner|Lewis Gensler|S|F
+Love Is The Sweetest Thing|Ray Noble|S|D
+Love Letters|Victor Young|B|G
+Love Me Or Leave Me|Walter Donaldson|S|Ab
+The Love Nest|Louis Hirsch|S|Eb
+Love Vibrations|Horace Silver|N|Eb
+Love Walked In|George Gershwin|S|Eb
+Lover|Richard Rodgers|S|Eb
+Lover Man|Davis / Ramirez / Sherman|B|F
+Lover, Come Back To Me|Sigmund Romberg|S|Eb
+Lucky Southern|Keith Jarrett|N|D
+Lullaby In Rhythm|Goodman / Hirsch|S|F
+Lullaby Of Birdland|George Shearing|S|Ab
+Lullaby Of The Leaves|Bernice Petkere|S|C-
+Lulu's Back In Town|Harry Warren|S|Eb
+Lush Life|Billy Strayhorn|B|Db
+Lyresto|Kenny Burrell|S|C
+Ma Belle Hélène|Kenny Wheeler|S|C
+Mack The Knife|Weill / Brecht|S|Bb
+Mahjong|Wayne Shorter|L|F-
+Maiden Voyage|Herbie Hancock|O|D
+Make Someone Happy|Jule Styne|S|Eb
+Making Whoopee|Walter Donaldson|S|G
+Mambo Inn|Bauza / Sampson / Woodlen|L|F
+The Man I Love|George Gershwin|B|Eb
+The Man That Got Away|Harold Arlen|S|F
+Manha De Carnaval (Black Orpheus)|Luiz Bonfa|N|A-
+Manhattan|Richard Rodgers|S|F
+Manoir De Mes Rêves (Django's Castle)|Django Reinhardt|S|Eb
+Manteca|Dizzy Gillespie|L|Bb
+Martha's Prize|Cedar Walton|S|Eb
+Mas Que Nada|Jor Jorge Ben|L|F-
+The Masquerade Is Over|Allie Wrubel|B|Eb
+Maybe I Should Change My Ways|Duke Ellington|B|Bb
+Maybe September|Percy Faith|N|A-
+The Maze|Herbie Hancock|S|E-
+Mc Jolt|Richie Beirach|S|Eb-
+Mean To Me|Turk / Ahlert|S|F
+The Meaning Of The Blues|Worth / Troup|O|D-
+Meditation|Antonio Carlos Jobim|N|C
+Memories Of Tomorrow|Keith Jarrett|O|A-
+Memories Of You|Eubie Blake|B|C
+Mercy Mercy Mercy|Joe Zawinul|O|Bb
+Midnight Blue|Kenny Burrell|S|Ab
+Midnight Mood|Joe Zawinul|W|Db
+Midnight Sun|Hampton / Burke / Mercer|S|C
+Midnight Voyage|Joey Calderazzo|S|C-
+Milano|John Lewis|S|C
+Miles Ahead|Miles Davis|S|C
+Milestones (New)|Miles Davis|S|G-
+Milestones (Old)|Miles Davis|S|Bb
+Mimi|Richard Rogers|S|G
+Mimosa|George Benson|N|F
+Minoat|Mal Waldron|B|C-
+Minor Blues|Kurt Rosenwinkel|O|Eb-
+Minor Mishap|Tommy Flanagan|S|Bb-
+Minor Mood|Clifford Brown|S|F-
+Minor Strain|Bobby Timmons|S|G
+Minority|Gigi Gryce|S|F-
+Minuano (Six Eight)|Pat Metheny - Lyle Mays|O|A
+Mirror, Mirror|Chick Corea|W|C
+Misterioso|Thelonious Monk|S|Bb
+Misty|Erroll Garner|B|Eb
+Miyako|Wayne Shorter|W|A
+Moanin'|Bobby Timmons|S|F-
+Moment's Notice|John Coltrane|S|Eb
+Moments To Remember|Robert Allen|B|G
+Mona Lisa|Livingston / Evans|B|Eb
+Monk's Dream|Thelonious Monk|S|C
+Monk's Mood|Thelonious Monk|B|Db
+Mood Indigo|Duke Ellington|B|Ab
+Moon Alley|Tom Harrell|O|F
+Moon And Sand|Wilder / Palitz|N|D-
+Moon Mist|Ellington / Mercer|S|F
+Moon Rays|Horace Silver|L|Eb
+Moon River|Henry Mancini|W|C
+Moonchild|Keith Jarrett|B|E-
+Moondance|Van Morrison|S|A-
+Moonglow|Hudson / Lange / Mills|B|G
+Moonlight Becomes You|Jimmy Van Heusen|B|F
+Moonlight In Vermont|Karl Suessdorf|B|Eb
+Moonlight Saving Time|Irving Kahal|S|F
+Moonlight Serenade|Miller / Parish|B|F
+The Moontrane|Woody Shaw|S|D
+Moose The Mooche|Charlie Parker|S|Bb
+The More I See You|Harry Warren|S|Eb
+More Than You Know|Vincent Youmans|B|C
+Morgan The Pirate|Lee Morgan|S|Eb
+Morning|Clare Fischer|N|A-
+The Most Beautiful Girl In The World|Rodgers / Hart|W|F
+Moten Swing|Bennie Moten|S|Ab
+Mountain Greenery|Richard Rodgers|S|C
+Move|Denzil Best|S|Bb
+Mr. Day|John Coltrane|S|F#
+Mr. P.C.|John Coltrane|S|C-
+My Baby Just Cares For Me|Walter Donaldson|S|A
+My Buddy|Walter Donaldson|W|G
+My Favorite Things|Richard Rodgers|W|E-
+My Foolish Heart|Victor Young|B|Bb
+My Funny Valentine|Richard Rodgers|B|Eb
+My Heart Belongs To Daddy|Cole Porter|S|C-
+My Heart Stood Still|Richard Rodgers|S|F
+My Ideal|Richard Whiting|B|Eb
+My Last Affair|Haven Johnson|S|C
+My Little Brown Book|Billy Strayhorn|S|Bb
+My Little Suede Shoes|Charlie Parker|L|Eb
+My Lucky Star|DeSylva / Brown / Henderson|S|C
+My Man's Gone Now|George Gershwin|W|E-
+My Melancholy Baby|Burnett / Norton|S|Bb
+My Old Flame|Johnson / Coslow|B|F
+My One And Only Love|Wood / Mellin|B|C
+My Romance|Richard Rodgers|S|C
+My Secret Love|Roger Vogel|S|Eb
+My Shining Hour|Harold Arlen|S|C
+My Ship|Kurt Weill|B|F
+My Song|Keith Jarrett|O|C
+My Way|Revaux / Francois / Thibaud / Anka|B|C
+Nacada|Pat Metheny|B|G
+Naima|John Coltrane|B|Ab
+Nancy (With The Laughing Face)|Jimmy Van Heusen|B|Eb
+Nardis|Miles Davis|S|E-
+Nascimento|Barry Harris|N|C
+Nature Boy|Eden Ahbez|B|D-
+The Nearness Of You|Hoagy Carmichael|B|F
+Nefertiti|Wayne Shorter|S|Ab
+Never Let Me Go|Jay Livingston|B|Bb
+Never Will I Marry|Frank Loesser|S|Bb
+Nevertheless|Kalmar / Ruby|B|Bb
+New Picture|Jimmy Heath|W|Bb
+New York, New York|John Kander|S|F
+Nica's Dream|Horace Silver|L|Bb-
+Nice 'n Easy|Spence / Bergman / Keith|S|C
+Nice Work If You Can Get It|George Gershwin|S|G
+Nicolette|Kenny Wheeler|W|Bb
+Night And Day|Cole Porter|S|C
+Night Dreamer|Wayne Shorter|W|G
+The Night Has A Thousand Eyes (Coltrane Changes)|Jerry / Brainin|L|G
+The Night Has A Thousand Eyes|Jerry / Brainin|L|G
+The Night We Called It A Day|Matt Dennis|S|G
+No Moe|Sonny Rollins|S|Bb
+No Moon At All|David Mann|S|D-
+No Splice|Lee Konitz|S|G-
+Nobody Else But Me|Jerome Kern|S|C
+Nobody Knows You When You're Down And Out|Jimmy Cox|B|F
+Nostalgia|Fats Navarro|S|G
+Nostalgia In Times Square|Charles Mingus|S|F
+Nothing Personal|Don Grolnick|S|G-
+November 15|Kenny Garrett|S|Bb-
+Now's The Time|Charlie Parker|S|F
+Nuages|Django Reinhardt|S|G
+Nutty|Thelonious Monk|S|Bb
+Nutville|Horace Silver|S|C-
+O Grande Amor|Antonio Carlos Jobim|N|A-
+Oblivion|Bud Powell|S|Eb
+The Odd Couple|Neal Hefti|S|F
+Off Minor|Thelonious Monk|S|G-
+Oh, Lady Be Good|George Gershwin|S|G
+Oh, What A Beautiful Mornin'|Richard Rodgers|W|Eb
+Oh! Look At Me Now|DeVries / Bushkin|S|Ab
+Ol' Man River|Jerome Kern|B|Eb
+Old Cape Cod|Rothrock / Vakus / Jeffrey|B|Eb
+The Old Country|Adderley / Lewis|S|D-
+Old Devil Moon|Burton Lane|S|F
+Old Folks|Willard Robison|B|F
+Oleo|Sonny Rollins|S|Bb
+Oliloqui Valley|Herbie Hancock|O|C
+On A Clear Day|Burton Lane|S|G
+On A Misty Night|Tadd Dameron|S|Eb
+On A Slow Boat To China|Frank Loesser|S|Bb
+On Broadway|Mann / Weil / Stoller / Leiber|O|F
+On Green Dolphin Street|Bronislau Kaper|S|Eb
+On The Street Where You Live|Frederick Loewe|S|Bb
+On The Sunny Side Of The Street|Jimmy McHugh|S|C
+On The Trail|Ferde Grofe|S|F
+Once I Loved|Antonio Carlos Jobim|N|D-
+Once In A While|Michael Edwards|S|Eb
+Once Upon A Summertime (La Valse Des Lilas)|Legrand / Barclay / Marnay / Mercer|W|F-
+One By One|Wayne Shorter|S|G-
+One Finger Snap|Herbie Hancock|S|Eb
+One Foot In The Gutter|Clark Terry|S|F
+One For My Baby|Harold Arlen|B|Eb
+The One I Love (Belongs To Somebody Else)|Isham Jones|S|G
+One Morning In May|Hoagy Carmichael|S|G
+One Note Samba|Antonio Carlos Jobim|N|Bb
+Only Trust Your Heart|Benny Carter|N|C
+Onmo|Kenny Wheeler|S|Db
+The Opener|Bill Evans|S|C
+Opus De Funk|Horace Silver|S|Bb
+Orange Colored Sky|DeLugg / Stein|S|Bb
+Oriental Folk Song|Wayne Shorter|S|G-
+Ornithology|Charlie Parker|S|G
+Our Delight|Tad Dameron|S|Ab
+Our Love is Here to Stay|George Gershwin|S|F
+Out Of Nowhere|Johnny Green|S|G
+Out Of This World|Harold Arlen|L|Eb
+Over The Rainbow (Somewhere)|Harold Arlen|B|Eb
+P.S. I Love You|Gordon Jenkins|B|Eb
+Palo Alto|Lee Konitz|S|F
+Pannonica|Thelonious Monk|B|C
+Paper Doll|Johnny Black|S|F
+Parisian Thoroughfare|Bud Powell|S|F
+Parker's Mood|Charlie Parker|S|Bb
+The Party's Over|Styne / Comden / Green|B|Eb
+Passion Dance|McCoy Tyner|S|F
+Passion Flower|Billy Strayhorn|B|G
+Passport|Charlie Parker|S|Bb
+Peace|Horace Silver|B|Bb
+The Peacocks|Jimmy Rowles|B|Bb-
+Pee Wee|Tony Williams|W|Db
+Peel Me A Grape|Dave Frishberg|S|D-
+Peggy's Blue Skylight|Charles Mingus|S|Db
+Pennies From Heaven|Arthur Johnston|S|C
+Pensativa|Clare Fischer|N|Gb
+Pent Up House|Sonny Rollins|S|G
+Penthouse Serenade|Jason / Burton|S|F
+People|Jule Styne|B|Bb
+People Will Say We're In Love|Richard Rodgers|S|C
+Perdido|Juan Tizol|L|Bb
+Perhaps|Charlie Parker|S|C
+Perhaps, Perhaps, Perhaps|Farres / Davis|L|E-
+Peri's Scope|Bill Evans|S|C
+Petit Fleur|Sidney Bechet|S|G-
+Pfrancing (No Blues)|Miles Davis|S|F
+Phase Dance|Pat Metheny|O|B-
+Pick Yourself Up|Jerome Kern|S|F
+Ping Pong|Wayne Shorter|S|C
+The Pink Panther|Henry Mancini|S|E-
+Pinocchio|Wayne Shorter|S|Eb-
+Played Twice|Thelonious Monk|S|C
+Poinciana|Nat Simon|L|D
+Polkadots And Moonbeams|Jimmy Van Heusen|B|F
+Poor Butterfly|Raymon Hubbell|B|Ab
+Popsicle Toes|Michael Franks|S|A-
+Portrait Of Jennie|Burdge / Robinson|B|Eb
+The Preacher|Horace Silver|S|F
+Prelude To A Kiss|Duke Ellington|B|C
+Pretend|Douglas / Parman / Lavere|B|C
+Prince Of Darkness|Wayne Shorter|S|C-
+Prism|Keith Jarrett|B|G-
+Progression|Lee Konitz|S|F
+Punjab|Joe Henderson|S|C
+Pure Imagination|Anthony Newley|B|Eb
+Pursuance|John Coltrane|S|Bb-
+Put On A Happy Face|Charles Strouse|S|Eb
+Puttin' On The Ritz|Irvin Berlin|S|F-
+Quasimodo|Charlie Parker|S|Eb
+Questar|Keith Jarrett|O|Bb
+Question And Answer|Pat Metheny|W|D-
+Quiet Now|Denny Zeitlin|B|C
+Radio|Steve Swallow|S|F
+The Rainbow Connection|Williams / Ascher|W|G
+Raincheck|Billy Strayhorn|S|F
+Re: Person I Knew|Bill Evans|S|C
+Recado Bossa Nova|Djalma Ferreira|N|G-
+Recordame|Joe Henderson|N|A-
+Red Clay|Freddie Hubbard|O|C#-
+Red Top|Lionel Hampton|S|F
+Reflections|Thelonious Monk|B|Ab
+Reincarnation Of A Lovebird|Charles Mingus|S|F#-
+Relaxin' At Camarillo|Charlie Parker|S|C
+Remember|Irving Berlin|S|Ab
+Repetition|Neal Hefti|N|Db
+Resolution|John Coltrane|S|Eb-
+Rhythm-a-ning|Thelonious Monk|S|Bb
+Road Song|Wes Montgomery|L|G-
+Robbin's Nest|Thompson / Jacquet|S|C
+Rockin' Chair|Hoagy Carmichael|S|Eb
+Room 608|Horace Silver|S|Bb
+Rose Room|Art Hickman|S|Ab
+Rosetta|Earl Hines|S|F
+Round Midnight|Thelonious Monk|B|Eb-
+Route 66|Bobby Troup|S|F
+Ruby, My Dear|Thelonious Monk|B|Eb
+S.O.S.|Wes Montgomery|S|C-
+S' Wonderful|George Gershwin|S|Eb
+S'posin'|Paul Denniker|S|Bb
+The Saga Of Harrison Crabfeathers|Steve Kuhn|W|E-
+Sail Away|Tom Harrell|N|C
+Salt Peanuts|Dizzy Gillespie|S|Bb
+Samba De Orfeu|Luiz Bonfa|N|C
+San Francisco Holiday|Thelonious Monk|S|Eb
+Sandu|Clifford Brown|S|Eb
+Satellite|John Coltrane|S|G
+Satin Doll|Strayhorn / Ellington|S|C
+Save Your Love For Me|Buddy Johnson|S|D
+Say It (Over And Over Again)|Frank Loesser|B|Eb
+Say the Brother's Name|Pat Metheny|O|Bb
+Scene|Tom Harrell|S|G
+Scotch And Soda|Dave Guard|S|Eb
+Scrapple From The Apple|Charlie Parker|S|F
+Sea Journey|Chick Corea|L|A-
+Search For Peace|McCoy Tyner|B|C
+The Second Star To The Right|Sammy Fain|S|Eb
+The Second Time Around|Jimmy Van Heusen|S|C
+Secret Love|Sammy Fain|B|Eb
+Segment|Charlie Parker|S|Bb-
+Señor Blues|Horace Silver|L|Eb-
+Sentimental Journey|Brown / Green / Homer|S|C
+September In The Rain|Harry Warren|S|Eb
+September Song|Kurt Weill|B|C
+Serenade To A Cuckoo|Roland Kirk|S|F-
+Serenade To A Soul Sister|Horace Silver|W|Eb-
+Serene|Eric Dolphy|S|Eb
+Serenity|Joe Henderson|S|Eb
+Serpent's Tooth|Miles Davis|S|Bb
+Seven Come Eleven|Goodman / Christian|S|Ab
+Seven Steps To Heaven|Victor Feldman|S|F
+The Shadow Of Your Smile|Johnny Mandel|N|G
+Shaw 'Nuff|Charlie Parker|S|Bb
+She's Funny That Way|Charles Daniels|B|Eb
+Shine|Dabney / Mack / Brown|S|Eb
+Shiny Stockings|Frank Foster|S|F
+Short Story|Kenny Dorham|S|C-
+Shutterbug|J.J. Johnson|S|G-
+Si Si|Charlie Parker|S|F
+Sidewinder|Lee Morgan|O|Eb
+Silver's Serenade|Horace Silver|S|G
+Simone|Frank Foster|W|D-
+Since I Fell For You|Buddy Johnson|S|Eb
+Sippin' At Bells|Miles Davis|S|F
+Sister Sadie|Horace Silver|S|G
+Skating In Central Park|John Lewis|W|C
+Skippy|Thelonious Monk|S|Ab
+Skylark|Hoagy Carmichael|B|Eb
+Skyliner|Charlie Barnet|S|C
+Slipped Disc|Benny Goodman|S|Ab
+Slow Hot Wind|Henry Mancini|N|C
+Smile|Charles Chaplin|B|F
+Smoke Gets In Your Eyes|Jerome Kern|B|Eb
+Smoke Rings|Gifford / Washington|S|F
+Sno' Peas|Phil Markowitz|W|Eb-
+Só Danço Samba|Antonio Carlos Jobim|N|C
+So In Love|Cole Porter|S|F-
+So Many Stars|Sergio Mendez|N|Db
+So Nice (Summer Samba)|Marco Valles|N|F
+So Sorry Please|Bud Powell|S|Eb
+So Tender|Keith Jarrett|O|A
+So What|Miles Davis|S|D-
+Social Call|Gigi Gryce|S|Db
+Softly, As In A Morning Sunrise|Sigmund Romberg|S|C-
+Solar|Miles Davis|S|C-
+Solitude|Duke Ellington|B|Eb
+Some Enchanted Evening|Richard Rodgers|B|C
+Some Other Blues|John Coltrane|S|F
+Some Other Spring|Herzog / Kitchings|S|C
+Some Other Time|Leonard Bernstein|B|C
+Somebody Loves Me|George Gershwin|S|F
+Someday My Prince Will Come|Frank Churchill|W|Bb
+Someday You'll Be Sorry|Louis Armstrong|S|Eb
+Someone To Watch Over Me|George Gershwin|B|Eb
+Sometime Ago|Sergio Mikanovich|W|C
+Sometimes I'm Happy|Vincent Youmans|S|F
+Somewhere|Leonard Bernstein|S|Eb
+Song For Bilbao|Pat Metheny|O|C
+Song For My Father|Horace Silver|L|F-
+Song For My Lady|McCoy Tyner|S|D-
+Song For Strayhorn|Gerry Mulligan|B|D
+The Song Is You|Jerome Kern|S|C
+Sonnymoon For Two|Sonny Rollins|S|Bb
+Soon|George Gershwin|S|Eb
+Sophisticated Lady|Duke Ellington|B|Ab
+The Sorcerer|Herbie Hancock|S|Db
+Soul Eyes|Mal Waldron|B|C-
+Soultrane|Tadd Dameron|B|Eb
+Sound Lee|Lee Konitz|S|Eb
+Spain|Chick Corea|L|B-
+Speak Like A Child|Herbie Hancock|N|A-
+Speak Low|Kurt Weill|S|F
+Speak No Evil|Wayne Shorter|S|C-
+Spiral|John Coltrane|S|B-
+Spring Can Really Hang You Up The Most|Tommy Wolf|B|C
+Spring Is Here|Richard Rodgers|B|Ab
+St. James Infirmary|Joe Primrose|S|F-
+St. Louis Blues|W.C. Handy|S|G
+St. Thomas|Sonny Rollins|L|C
+The St. Vitus Dance|Horace Silver|S|F-
+Stablemates|Benny Golson|S|Db
+Stairway To The Stars|Matt Maineck|B|C
+Star Dust|Hoagy Carmichael|B|Db
+Star Eyes|Gene DePaul|S|Eb
+The Star-Crossed Lovers|Strayhorn / Ellington|B|Db
+Stars Fell On Alabama|Frank Perkins|B|C
+Stella By Starlight|Victor Young|S|Bb
+Stolen Moments|Oliver Nelson|S|C-
+Stompin' At The Savoy|Webb / Goodman / Sampson|S|Db
+Stormy Weather|Harold Arlen|B|G
+Straight Life|Freddie Hubbard|L|F
+Straight No Chaser|Thelonious Monk|S|Bb
+Straight Street|John Coltrane|S|Eb-
+Straighten Up And Fly Right|Cole / Mills|S|Ab
+Strange Meeting|Bill Frisell|O|C-
+Strangers In The Night|Bert Kaempfert|S|F
+Strasbourg-St. Denis|Roy Hargrove|O|Ab
+Street Of Dreams|Victor Young|B|Eb
+Strike Up The Band|George Gershwin|S|Eb
+Strode Rode|Sonny Rollins|S|F-
+Strollin'|Horace Silver|S|Db
+Struttin' With Some Barbecue|Lillian Armstrong|S|F
+Subconscious Lee|Lee Konitz|S|C
+Suddenly It's Spring|Jimmy Van Heusen|S|Bb
+Sugar|Stanley Turrentine|S|C-
+Summer Band Camp|Mick Goodrick|O|C
+Summer In Central Park|Horace Silver|W|F
+The Summer Knows|Michel Legrand|B|F-
+Summer Night|Harry Warren|S|C-
+Summer Serenade|Benny Carter|N|Db
+The Summer Wind|Meyer / Mercer|S|F
+Summertime|George Gershwin|S|A-
+Sun down|Wes Montgomery|S|A
+Sunny|Bobby Hebb|O|A-
+Sunshower|Kenny Barron|N|A-
+Surrey With The Fringe On The Top|Richard Rodgers|S|Bb
+Sway|Ruiz / Gimbel|L|G-
+Sweeping Up|Steve Swallow|B|G
+Sweet And Lovely|Arnheim / Daniels / Tobias|S|C
+Sweet Georgia Bright|Charles Lloyd|S|C
+Sweet Georgia Brown|Pinkard / Casey / Bernie|S|Ab
+Sweet Lorraine|Cliff Burwell|S|G
+Sweet Sue, Just You|Harris / Young|S|G
+The Sweetest Sounds|Richard Rodgers|S|F
+Swinging At The Haven|Ellis Marsalis|S|F
+The Swinging Shepherd Blues|Koffman / Roberts / Jacobson|S|Bb
+Tadd's Delight|Tadd Dameron|S|Ab
+Take Five|Paul Desmond|S|Eb-
+Take The A Train|Billy Strayhorn|S|C
+Taking A Chance On Love|Vernon Duke|S|F
+Tangerine|Victor Schertzinger|S|F
+Tautology|Lee Konitz|S|F
+Tea For Two|Vincent Youmans|S|Ab
+Teach Me Tonight|Gene DePaul|S|Eb
+Tell Me A Bedtime Story|Herbie Hancock|O|C
+Tempus Fugit|Bud Powell|S|D-
+Tenderly|Walter Gross|B|Eb
+Tenor Madness|Sonny Rollins|S|Bb
+Terra Nova|Kurt Rosenwinkel|N|Db
+Thanks For The Memory|Leo Robin|S|F
+That Old Black Magic|Harold Arlen|S|Eb
+That Old Feeling|Brown / Fain|S|C
+That Ole Devil Called Love|Doris Fisher|S|Ab
+That's All|Haymes / Brandt|S|Bb
+That's Amore (That's Love)|Warren / Brooks|S|Bb
+That's Life|Kay / Gordon|S|G
+Thelonious|Thelonious Monk|S|Bb
+Them There Eyes|Tracy / Tauber / Pinkard|S|Ab
+Theme For Ernie|Fred Lacey|B|Ab
+Theme From Family Guy|Murphy / MacFarlane / Zuckerman|S|F
+The Theme|Miles Davis|S|Bb
+There Is No Greater Love|Isham Jones|S|Bb
+There Will Never Be Another You|Harry Warren|S|Eb
+There'll Be Some Changes Made|Benton Overstreet|S|Bb
+There's A Lull In My Life|Harry Revel|B|F
+There's A Small Hotel|Richard Rodgers|S|G
+There's No You|Hal Hopper|B|F
+These Are Soulful Days|Cal Massey|S|Bb-
+These Foolish Things|Strachey / Link|B|Eb
+They All Laughed|George Gershwin|S|G
+They Can't Take That Away From Me|George Gershwin|S|Eb
+They Didn't Believe Me|Jerome Kern|S|G
+They Say It's Wonderful|Irving Berlin|S|F
+Things Ain't What They Used To Be|Duke Ellington|S|Db
+The Things We Did Last Summer|Cahn / Styne|S|F
+Think Of One|Thelonious Monk|S|F
+This Can't Be Love|Richard Rodgers|S|F
+This Could Be The Start Of Something Big|Steve Allen|S|Eb
+This Here|Bobby Timmons|S|F
+This I Dig Of You|Hank Mobley|S|Bb
+This Is All I Ask|Gordon Jenkins|B|F
+This is for Albert|Wayne Shorter|S|G
+This Is New|Kurt Weill|B|C-
+This Masquerade|Leon Russell|O|F-
+This Time The Dream's On Me|Harold Arlen|S|G
+This Year's Kisses|Irving Berlin|S|G
+Thou Swell|Richard Rodgers|S|Eb
+Three Flowers|McCoy Tyner|W|Eb
+Three Little Words|Harry Ruby|S|C
+The Thrill Is Gone|Ray Henderson|B|C-
+Thriving From A Riff|Charlie Parker|S|Bb
+Tickle-Toe|Lester Young|S|Db
+Till There Was You|Meredith Wilson|B|Eb
+Time After Time|Jule Styne|S|C
+Time On My Hands|Vincent Youmans|B|F
+Time Remembered|Bill Evans|B|B-
+Tin Tin Deo|Dizzy Gillespie|L|F-
+Tiny Capers|Clifford Brown|S|Bb
+Tippin'|Horace Silver|S|Bb
+Tis Autumn|Henry Nemo|B|Eb
+Tokyo Blues|Horace Silver|S|C-
+Tones For Joan's Bones|Chick Corea|S|D
+Tonight|Bernstein / Sondheim|N|Ab
+Tonight I Shall Sleep|Ellington / Mercer|B|Db
+Tonight You Belong To Me|Rose / David|S|C
+Too Close For Comfort|Bock / Weiss / Holofcener|S|C
+Too Marvelous For Words|Richard Whiting|S|G
+Too Young|Lippman / Dee|B|Bb
+Too Young To Go Steady|Jimmy McHugh|B|F
+Topsy|Battle / Durham|S|D-
+The Touch Of Your Lips|Ray Noble|S|C
+Tour De Force|Dizzy Gillespie|S|Ab
+Toy Tune|Wayne Shorter|S|F
+Toys|Herbie Hancock|S|D-
+Training|Michel Petrucciani|S|Ab
+Trane’s Blues|John Coltrane|S|Bb
+Travels|Pat Metheny|O|G
+Tricotism|Oscar Pettiford|S|Db
+Trinkle Tinkle|Thelonious Monk|S|Eb
+Triste|Antonio Carlos Jobim|N|A
+Troubled Waters|Arthur Johnston|S|F
+Try A Little Tenderness|Harry Woods|B|Eb
+Tune Up|Miles Davis|S|Bb
+Turn Out The Stars|Bill Evans|B|A-
+Turnaround|Ornette Coleman|S|C
+Twisted|Wardell Gray|S|Bb-
+Twisted Blues|Wes Montgomery|S|Db
+Two For The Road|Henry Mancini|B|G
+Two Not One|Lennie Tristano|S|Ab
+Two Sleepy People|Hoagy Carmichael|B|Eb
+Ugly Beauty|Thelonious Monk|W|Db
+Un Poco Loco|Bud Powell|L|C
+Unconditional Love|Geri Allen|O|G-
+Undecided|Charlie Shavers|S|C
+Under A Blanket Of Blue|Jerry Livingston|S|Ab
+Unforgettable|Gordon Irving|B|G
+Unit Seven|Sam Jones|S|C
+United|Wayne Shorter|W|F
+Unity Village|Pat Metheny|B|A-
+Unrequited|Brad Mehldau|O|C
+Up Jumped Spring|Freddie Hubbard|W|Bb
+Up With The Lark|Jerome Kern|S|C
+Upper Manhattan Medical Group|Billy Strayhorn|S|Db
+Valse Hot|Sonny Rollins|W|Ab
+Very Early|Bill Evans|W|C
+The Very Thought Of You|Ray Noble|B|Ab
+Violets For Your Furs|Adair / Dennis|B|F
+Virgo|Wayne Shorter|B|F
+Virgo (Silver)|Horace Silver|S|F
+Voyage|Kenny Barron|S|F-
+Wabash|Cannonball Adderley|S|C
+Wait Till You See Her|Richard Rodgers|S|Eb
+Walk Tall|Cannonball Adderley|O|C
+Walkin'|Miles Davis|S|F
+Walkin' My Baby Back Home|Ahlert / Turk|S|Eb
+Walkin' Shoes|Gerry Mulligan|S|Eb
+Walkin' up|Bill Evans|S|C
+Waltz For Debby|Bill Evans|W|F
+Waltz For Ruth|Charlie Haden|W|Eb
+Warm Valley|Duke Ellington|B|Bb
+Watch What Happens|Michel Legrand|N|Eb
+Watermelon Man|Herbie Hancock|O|F
+Wave|Antonio Carlos Jobim|N|D
+The Way You Look Tonight|Jerome Kern|S|F
+Wayne's Thang|Kenny Garrett|S|E-
+We See|Thelonious Monk|S|Bb
+We Will Meet Again|Bill Evans|W|C-
+We'll Be Together Again|Carl Fisher|B|C
+Webb City|Bud Powell|S|Bb
+Well You Needn't|Thelonious Monk|S|F
+Wendy|Paul Desmond|S|Eb
+West Coast Blues|Wes Montgomery|W|Bb
+What A Difference A Day Made|Maria Grever|B|F
+What A Little Moonlight Can Do|Harry Woods|S|G
+What A Wonderful World|Weiss / Thiele|B|F
+What Are You Doing New Year's Eve?|Frank Loesser|B|F
+What Are You Doing The Rest Of Your Life?|Michel Legrand|B|A-
+What Is This Thing Called Love|Cole Porter|S|C
+What'll I Do|Irving Berlin|W|C
+What's New|Bob Haggard|B|C
+When I Fall In Love|Victor Young|B|Eb
+When It Rains|Brad Mehldau|O|B
+When It's Sleepy Time Down South|Traditional|S|C
+When Lights Are Low|Benny Carter|S|Eb
+When Sunny Gets Blue|Marvin Fisher|B|F
+When The Saints Go Marching In|Traditional|S|F
+When The Sun Comes Out|Harold Arlen|B|G
+When You Wish Upon A Star|Leigh Harline|B|C
+When You're Smilin'|Shay - Fisher - Goodwin|S|Bb
+When Your Lover Has Gone|E.A. Swan|S|G
+Where Are You?|Jimmy McHugh|B|G
+Where Or When|Richard Rodgers|S|Eb
+While We're Young|Wilder / Palitz|W|Eb
+Whisper Not|Benny Golson|S|C-
+Who Can I Turn To|Newley / Bricusse|S|Eb
+Who Cares|George Gershwin|S|C
+Who's Sorry Now?|Snyder / Kalmar / Ruby|B|C
+Why Do I Love You?|Jerome Kern|S|Ab
+Why Don't You Do Right?|Kansas Joe McCoy|S|D-
+Wild Flower|Wayne Shorter|W|Bb
+Will You Still Be Mine?|Matt Dennis|S|Eb
+Willow Weep For Me|Ann Ronell|S|G
+Windows|Chick Corea|W|B-
+Witch Hunt|Wayne Shorter|S|C-
+Witchcraft|Cy Coleman|S|F
+With A Song In My Heart|Richard Rodgers|S|Eb
+With The Wind And The Rain In Your Hair|Clare Edwards|S|Eb
+Without A Song|Vincent Youmans|S|Eb
+Without A Song (Joe Henderson Changes)|Vincent Youmans|S|Eb
+Wives And Lovers|Burt Bacharach|W|Eb
+Woody'n You|Dizzy Gillespie|S|Db
+Work|Thelonious Monk|S|Db
+Work Song|Nat Adderley|S|F-
+Wouldn't It Be Loverly|Frederick Loewe|S|G
+Wow|Lennie Tristano|S|F
+Wrap Your Troubles In Dreams|Harry Barris|S|C
+Yardbird Suite|Charlie Parker|S|C
+Yes And No|Wayne Shorter|S|D
+Yesterday's Gardenias|Robertson Mysels|S|Bb
+Yesterdays|Jerome Kern|S|D-
+You And The Night And The Music|Arthur Schwartz|S|C-
+You Are Too Beautiful|Richard Rodgers|B|C
+You Better Go Now|Reichner / Graham|S|Eb
+You Better Leave It Alone|Clifford Jordan|S|Bb
+You Brought A New Kind Of Love To Me|Fain / Kaval / Norman|S|Ab
+You Can Depend On Me|Carpenter / Dunlap / Hines|S|F
+You Do Something To Me|Cole Porter|S|Eb
+You Don't Know What Love Is|Raye / DePaul|B|F-
+You Go To My Head|Fred Coots|B|Eb
+You Keep Coming Back Like A Song|Irving Berlin|S|Eb
+You Know I Care|Duke Pearson|B|C
+You Made Me Love You|James Monaco|S|C
+You Make Me Feel So Young|Josef Myrow|S|Bb
+You Must Believe In Spring|Michel Legrand|B|C-
+You Stepped Out Of A Dream|Nacio / Herb / Brown|S|C
+You Taught My Heart To Sing|McCoy Tyner|B|Ab
+You Took Advantage Of Me|Richard Rodgers|S|Eb
+You Turned The Tables on Me|Louis Alter|S|F
+You Won't Forget Me|Goell / Spielman|B|Bb-
+You'd Be So Nice To Come Home To|Cole Porter|S|A-
+You're Blasé|Ord Hamilton|S|F
+You're Everything|Chick Corea|N|A
+You're Laughing At Me|Irving Berlin|S|Eb
+You're My Everything|Harry Warren|S|C
+You're My Thrill|Jay Gorney|S|A
+You're Nobody Till Somebody Loves You|Morgan / Stock / Cavanaugh|S|Eb
+You're The Top|Cole Porter|S|Eb
+You've Changed|Carl Fisher|B|Eb
+Young And Foolish|Albert Hague|B|C
+Young At Heart|Johnny Richards|B|Bb
+Yours Is My Heart Alone|Franz Lehar|S|F
+Zhivago|Kurt Rosenwinkel|S|Eb-
+Zing Went The Strings Of My Heart|James Hanley|S|Eb
+Zingaro (Retrato Em Branco E Preto)|Antonio Carlos Jobim|N|G-
+Zoltan|Woody Shaw|L|C`;
+
+const STY={S:"Swing",B:"抒情 Ballad",N:"Bossa Nova",L:"拉丁",U:"藍調 Blues",P:"Bebop",M:"調式 Modal",W:"華爾滋 3/4",O:"其他"};
+const norm=t=>String(t).toLowerCase().replace(/^the\s+/,"").replace(/,\s*the$/,"").replace(/[^a-z0-9]/g,"");
+const BASE=RAW.trim().split("\n").map(l=>{const [t,c,y,s,k,r]=l.split("|");return{t,c,y:+y,s,k:k==="1",r:(r||"").split(";").filter(Boolean),key:norm(t)}});
+
+const KEY="fakebook-v2",IMP="fakebook-import";
+let st={l:{},g:{}};
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&v.l&&v.g)st=v;else{const o=JSON.parse(localStorage.getItem("fakebook-v1")||"null");
+  if(o&&o.l&&o.g){for(const k of ["l","g"])for(const id in o[k])if(BASE[id])st[k][BASE[id].key]=o[k][id]}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let imported=[];try{const v=JSON.parse(localStorage.getItem(IMP)||"[]");if(Array.isArray(v))imported=v}catch(e){}
+
+let songs=[];
+const ALIAS={chegadesaudadenomoreblues:"chegadesaudade",manhadecarnavalblackorpheus:"blackorpheusmanhdecarnaval",milestonesnew:"milestones",inamellowtoneinamellotone:"inamellowtone",ourloveisheretostay:"loveisheretostay",overtherainbowsomewhere:"overtherainbow"};
+const LIB=LIBRAW.trim().split("\n").map(l=>{const [t,c,s,kk]=l.split("|");return{t,c,s,kk,key:norm(t)}});
+function build(){const m=new Map(BASE.map(s=>[s.key,{...s,kk:""}]));
+  for(const x0 of LIB.concat(imported)){if(!x0||!x0.key||typeof x0.t!=="string")continue;const x={...x0,key:ALIAS[x0.key]||x0.key};const e=m.get(x.key);
+    if(e){if(!e.kk)e.kk=x.kk||""}else m.set(x.key,{t:x.t,c:x.c||"",y:0,s:STY[x.s]?x.s:"O",k:false,r:[],key:x.key,kk:x.kk||""})}
+  songs=[...m.values()];songs.forEach((s,i)=>s.i=i)}
+
+// iReal Pro 連結解析（irealb:// 與舊版 irealbook://）
+const smap=x=>{x=(x||"").toLowerCase();return /ballad/.test(x)?"B":/bossa/.test(x)?"N":/samba|latin|afro|rhumba|mambo|cha|calypso|salsa|bolero|son\b/.test(x)?"L":/waltz/.test(x)?"W":/swing|bebop|up tempo|medium|slow|shuffle|gypsy|2-beat|dixie/.test(x)?"S":"O"};
+const flip=c=>{c=(c||"").trim();const p=c.split(/\s+/);if(p.length===2)return(p[1]+" "+p[0]).replace(/-/g," ");if(p.length===1)return c.replace(/-/g," / ");return/[-\/&,]/.test(c)?c:p[p.length-1]+" "+p.slice(0,-1).join(" ")};
+const fixT=t=>{t=t.trim();const m=t.match(/^(.*),\s*(The|A)$/i);return m?m[2]+" "+m[1]:t};
+function parse(txt){const out=[];const links=txt.match(/irealb(?:ook)?:\/\/[^\s"'<>]+/g);
+  if(links){for(const L of links){const old=L.startsWith("irealbook");let b=L.replace(/^irealb(?:ook)?:\/\//,"");
+      try{b=decodeURIComponent(b)}catch(e){try{b=decodeURIComponent(b.replace(/%(?![0-9a-f]{2})/gi,"%25"))}catch(e2){}}
+      for(const p of b.split("===")){const f=p.split("=");if(f.length<4)continue;const t=fixT(f[0]);if(!t||t.length>90)continue;
+        out.push({t,c:flip(f[1]),s:smap(old?f[2]:f[3]),kk:((old?f[3]:f[4])||"").trim().slice(0,4)})}}}
+  else txt.split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&l.length<90).forEach(t=>out.push({t:fixT(t),c:"",s:"O",kk:""}));
+  const m=new Map();for(const x of out){x.key=norm(x.t);if(x.key&&!m.has(x.key))m.set(x.key,x)}return[...m.values()]}
+
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const artist=r=>r?r.replace(/《.*?》|\(.*?\)/g,"").split(/ & | with /)[0].trim():"";
+const qry=s=>s.t+" "+(artist(s.r[0])||"jazz");
+const sp=s=>"https://open.spotify.com/search/"+encodeURIComponent(qry(s));
+const yt=s=>"https://www.youtube.com/results?search_query="+encodeURIComponent(qry(s));
+const am=s=>"https://music.apple.com/search?term="+encodeURIComponent(qry(s));
+const $=id=>document.getElementById(id);
+const metaOf=s=>[s.c,s.y||"",STY[s.s],s.kk?s.kk+" 調":""].filter(Boolean).join(" · ");
+
+let filt="all",pick;
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),1800)};
+
+// 譜紙五線譜
+{const s=$("staff");let h="";for(let i=0;i<5;i++){const y=20+i*14;h+=`<line x1="0" x2="600" y1="${y}" y2="${y}" stroke="currentColor" stroke-width="1"/>`}
+[[70,48],[150,34],[230,62],[310,41],[390,27],[470,55],[550,34]].forEach(([x,y])=>{h+=`<ellipse cx="${x}" cy="${y}" rx="7" ry="5" transform="rotate(-20 ${x} ${y})" fill="currentColor"/><line x1="${x+6}" x2="${x+6}" y1="${y}" y2="${y-34}" stroke="currentColor" stroke-width="1.5"/>`});
+[200,400].forEach(x=>h+=`<line x1="${x}" x2="${x}" y1="20" y2="76" stroke="currentColor" stroke-width="1.5"/>`);
+s.innerHTML=h;s.style.color="var(--ink)"}
+
+function dayPick(){const d=new Date();const n=d.getFullYear()*372+d.getMonth()*31+d.getDate();
+  const p1=songs.filter(s=>!st.l[s.key]&&s.r.length),p2=songs.filter(s=>!st.l[s.key]);const arr=p1.length?p1:p2.length?p2:songs;return arr[(n*7919)%arr.length]}
+
+function showPick(s,label){pick=s;$("pickTag").textContent=label;
+  const t=$("pTitle");t.textContent=s.t;t.style.animation="none";void t.offsetWidth;t.style.animation="";
+  $("pMeta").textContent=metaOf(s);
+  $("pRecs").innerHTML=s.r.length?s.r.map((r,i)=>`<div class="rec">${i?"也可聽":"<b>先聽這版</b>"}：${esc(r)}</div>`).join(""):`<div class="rec">隨意找 2–3 個不同版本比較聽聽看</div>`;
+  $("pSp").href=sp(s);$("pYt").href=yt(s);
+  const b=$("pL");b.classList.toggle("on",!!st.l[s.key]);b.textContent=st.l[s.key]?"✓ 聽過了":"聽過了"}
+
+function stats(){const n=songs.length,l=songs.filter(s=>st.l[s.key]).length,g=songs.filter(s=>st.g[s.key]).length;
+  $("sListen").textContent=l;$("sGot").textContent=g;$("sTotal").textContent=n;
+  $("bGot").style.width=(g/n*100)+"%";$("bL").style.width=(Math.max(0,l-g)/n*100)+"%";
+  $("impMsg").textContent=imported.length?`另外匯入了 ${imported.length} 首，合併後共 ${n} 首。`:`已內建 iReal Pro Jazz 1460 曲庫，共 ${n} 首。`}
+
+const FILTERS=[["all","全部"],["core","★ 入門"],["new","還沒聽"],["l","聽過"],["g","學會"],["imp","iReal 曲庫"],...Object.entries(STY)];
+$("chips").innerHTML=FILTERS.map(([k,v])=>`<button class="chip" type="button" data-f="${k}" aria-pressed="${k==="all"}">${esc(v)}</button>`).join("");
+
+const MAX=150;let shown=MAX;
+function render(reset){if(reset)shown=MAX;const q=$("q").value.trim().toLowerCase();const so=$("sort").value;
+  let a=songs.filter(s=>{if(q&&!(s.t+" "+s.c).toLowerCase().includes(q))return false;
+    if(filt==="all")return true;if(filt==="core")return s.k;if(filt==="new")return!st.l[s.key];if(filt==="l")return!!st.l[s.key];if(filt==="g")return!!st.g[s.key];if(filt==="imp")return!s.r.length&&!s.y;return s.s===filt});
+  const at=t=>t.replace(/^['"]|^The /,"");const az=(x,y)=>at(x.t).localeCompare(at(y.t));
+  a.sort(so==="year"?(x,y)=>(x.y||9999)-(y.y||9999)||az(x,y):so==="az"?az:(x,y)=>(y.k-x.k)||((y.r.length>0)-(x.r.length>0))||az(x,y));
+  $("count").textContent=`顯示 ${Math.min(a.length,shown)} / ${a.length} 首`;
+  const vis=a.slice(0,shown);
+  $("list").innerHTML=a.length?vis.map(s=>`<article class="song">
+    <div><h3>${esc(s.t)}${s.k?'<span class="star">★</span>':""}</h3><div class="sub">${esc(metaOf(s))}</div></div>
+    <div class="marks"><button class="mk l" type="button" data-l="${s.i}" aria-pressed="${!!st.l[s.key]}">聽過</button><button class="mk g" type="button" data-g="${s.i}" aria-pressed="${!!st.g[s.key]}">學會</button></div>
+    ${s.r.length?`<div class="rc">推薦：${esc(s.r.join("、"))}</div>`:""}
+    <div class="ln"><a href="${esc(sp(s))}">Spotify</a><a href="${esc(yt(s))}">YouTube</a><a href="${esc(am(s))}">Apple Music</a><button type="button" data-p="${s.i}">設為今日</button></div>
+  </article>`).join("")+(a.length>shown?`<div class="empty"><button class="btn" type="button" id="more">再顯示 ${Math.min(MAX,a.length-shown)} 首</button></div>`:""):`<div class="empty">沒有符合的曲子，換個關鍵字或篩選試試。</div>`}
+
+function toggle(kind,s){const k=s.key;if(st[kind][k])delete st[kind][k];else{st[kind][k]=Date.now();if(kind==="g")st.l[k]=st.l[k]||Date.now()}
+  save();stats();const y=scrollY;render();scrollTo(0,y);if(pick&&pick.key===k)showPick(pick,$("pickTag").textContent)}
+
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;filt=b.dataset.f;
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));render(1)});
+$("q").addEventListener("input",()=>render(1));$("sort").addEventListener("change",()=>render(1));
+$("list").addEventListener("click",e=>{const t=e.target;
+  if(t.id==="more"){shown+=MAX;render();return}
+  if(t.dataset.l)toggle("l",songs[+t.dataset.l]);else if(t.dataset.g)toggle("g",songs[+t.dataset.g]);
+  else if(t.dataset.p){showPick(songs[+t.dataset.p],"這首");scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}});
+$("pL").addEventListener("click",()=>{toggle("l",pick);if(st.l[pick.key])toast("記下來了！")});
+$("pShuffle").addEventListener("click",()=>{const pool=songs.filter(s=>!st.l[s.key]&&s.key!==pick.key);const arr=pool.length?pool:songs;showPick(arr[Math.floor(Math.random()*arr.length)],"隨機一首")});
+$("bk").addEventListener("click",async()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(st))));$("code").value=c;
+  try{await navigator.clipboard.writeText(c);toast("備份碼已複製")}catch(e){$("code").select();toast("請手動複製下方文字")}});
+$("rs").addEventListener("click",()=>{try{const v=JSON.parse(decodeURIComponent(escape(atob($("code").value.trim()))));if(!v.l||!v.g)throw 0;st={l:v.l,g:v.g};save();stats();render(1);showPick(dayPick(),"今日一首");toast("進度已還原")}catch(e){toast("備份碼格式不對")}});
+
+$("impGo").addEventListener("click",()=>{const txt=$("imp").value;if(!txt.trim()){toast("先貼上連結或曲名清單");return}
+  const got=parse(txt);if(!got.length){toast("讀不到曲目，請確認貼的是 irealb:// 連結");return}
+  const m=new Map(imported.map(x=>[x.key,x]));got.forEach(x=>m.set(x.key,x));imported=[...m.values()];
+  try{localStorage.setItem(IMP,JSON.stringify(imported))}catch(e){toast("瀏覽器無法儲存，這次關掉後會消失")}
+  build();stats();render(1);$("imp").value="";toast(`匯入 ${got.length} 首`)});
+$("impClr").addEventListener("click",()=>{if(!imported.length)return;imported=[];try{localStorage.removeItem(IMP)}catch(e){}build();stats();render(1);if(!songs.includes(pick))showPick(dayPick(),"今日一首");toast("已移除匯入的曲目（進度保留）")});
+
+build();
+showPick(dayPick(),"今日一首");stats();render(1);
+}
+</script>
+</body>
+</html>
